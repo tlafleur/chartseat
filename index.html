@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seating Charts</title>
+<style>
+/* ============ base ============ */
+:root{
+  --paper:#f6f3ec; --panel:#fffdf8; --ink:#2f2c26; --ink-soft:#6f6a5f; --ink-faint:#a49d8f;
+  --line:#e4ded2; --line-soft:#efeadf;
+  --warn:#b06a1c; --warnbg:#fdf3e2; --warnline:#e8cb96;
+  --danger:#b04b46;
+  --blue:#3E6FA3; --green:#4E8F5F; --yellow:#C08D22; --orange:#C97B3D; --red:#B85450; --purple:#7D6BA0;
+  --shadow:0 1px 3px rgba(60,50,30,.10), 0 4px 14px rgba(60,50,30,.07);
+  --shadow-lg:0 10px 34px rgba(50,40,20,.20);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font:15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overscroll-behavior:none; -webkit-font-smoothing:antialiased;
+}
+button{font:inherit; color:inherit; background:none; border:none; padding:0; cursor:pointer;}
+input,textarea,select{font:inherit; color:inherit;}
+input[type=text],input[type=search],textarea,select{
+  background:#fff; border:1px solid var(--line); border-radius:9px; padding:9px 11px; outline:none;
+}
+input[type=text]:focus,input[type=search]:focus,textarea:focus,select:focus{
+  border-color:#b0a68f; box-shadow:0 0 0 3px rgba(120,110,80,.13);
+}
+:focus-visible{outline:2.5px solid var(--ink); outline-offset:2px;}
+::placeholder{color:var(--ink-faint);}
+h1,h2,h3{font-weight:660; margin:0;}
+.muted{color:var(--ink-soft);}
+.hidden{display:none !important;}
+@media (prefers-reduced-motion:reduce){ *{animation:none !important; transition:none !important;} }
+
+/* ============ buttons ============ */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:9px 15px; border-radius:10px;
+  background:#fff; border:1px solid var(--line); box-shadow:0 1px 2px rgba(60,50,30,.06);
+  font-weight:560; white-space:nowrap; min-height:40px;
+}
+.btn:hover{background:#fbf9f3; border-color:#d8d0c0;}
+.btn:active{transform:translateY(1px);}
+.btn.primary{background:var(--ink); color:#fff; border-color:var(--ink); box-shadow:0 1px 3px rgba(50,40,20,.25);}
+.btn.primary:hover{background:#454136;}
+.btn.quiet{border-color:transparent; box-shadow:none; background:transparent;}
+.btn.quiet:hover{background:rgba(70,60,40,.07);}
+.btn.small{padding:6px 11px; min-height:34px; font-size:13.5px;}
+.btn.danger{color:var(--danger);}
+.btn.danger:hover{background:#fdf1f0; border-color:#e6c4c1;}
+.btn:disabled{opacity:.35; cursor:default; transform:none;}
+.btn:disabled:hover{background:#fff;}
+.btn.icon{padding:9px 11px;}
+.btn .ic{font-size:15px; line-height:1; opacity:.75;}
+
+/* ============ top bar ============ */
+#topbar{
+  display:flex; align-items:center; gap:8px; padding:10px 14px;
+  background:var(--panel); border-bottom:1px solid var(--line); position:relative; z-index:40; flex:none;
+}
+#topbar .brand{font-weight:700; font-size:16.5px; letter-spacing:.1px; display:flex; align-items:center; gap:9px;}
+#topbar .brand .dots{display:flex; gap:4px;}
+#topbar .brand .dots i{width:9px;height:9px;border-radius:2.5px;display:block;}
+#saveState{font-size:12.5px; color:var(--ink-faint); margin-left:auto; transition:opacity .5s; white-space:nowrap;}
+#saveState.warn{color:var(--warn); opacity:1 !important; font-weight:600;}
+#storageBanner{background:var(--warnbg); color:#7a5218; border-bottom:1px solid var(--warnline); padding:10px 16px;
+  font-size:14px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; flex:none;}
+
+/* menus */
+.menu{position:absolute; top:calc(100% + 6px); right:0; background:#fff; border:1px solid var(--line);
+  border-radius:13px; box-shadow:var(--shadow-lg); padding:6px; min-width:246px; z-index:100;}
+.menu button{display:block; width:100%; text-align:left; padding:10px 12px; border-radius:9px; font-size:14.5px;}
+.menu button:hover{background:#f5f1e8;}
+.menu button.danger{color:var(--danger);}
+.menu hr{border:none; border-top:1px solid var(--line-soft); margin:5px 4px;}
+.menu .mlabel{font-size:12px; color:var(--ink-faint); padding:7px 12px 3px; letter-spacing:.03em; text-transform:uppercase; font-weight:650;}
+.menu .mnote{font-size:12.5px; color:var(--ink-soft); padding:2px 12px 8px; line-height:1.35;}
+.anchor{position:relative;}
+
+/* ============ views ============ */
+#app{display:flex; flex-direction:column; height:100%;}
+.view{flex:1; min-height:0; display:flex; flex-direction:column;}
+
+/* ---- home ---- */
+#homeView .wrap{max-width:760px; width:100%; margin:0 auto; padding:26px 18px 80px; overflow:auto;}
+.welcome{background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-bottom:24px; box-shadow:var(--shadow);}
+.welcome h2{font-size:20px; margin-bottom:6px;}
+.welcome p{margin:0 0 14px; color:var(--ink-soft); font-size:14.5px; line-height:1.5;}
+.welcome .row{display:flex; gap:9px; flex-wrap:wrap;}
+.sectionHead{display:flex; align-items:center; gap:12px; margin:30px 0 12px;}
+.sectionHead h2{font-size:19px;}
+.sectionHead .btn{margin-left:auto;}
+.cardlist{display:flex; flex-direction:column; gap:10px;}
+.classcard{background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow);
+  display:flex; align-items:center; gap:14px; padding:15px 14px 15px 17px; cursor:pointer; position:relative;}
+.classcard:hover{background:#fffefa; border-color:#d8d0c0;}
+.classcard .stripe{position:absolute; left:0; top:12px; bottom:12px; width:4px; border-radius:0 4px 4px 0;}
+.classcard .grow{flex:1; min-width:0;}
+.classcard .name{font-weight:660; font-size:16.5px;}
+.classcard .sub{font-size:13.5px; color:var(--ink-soft); margin-top:3px;}
+.classcard .sub .short{color:var(--warn); font-weight:600;}
+.emptyCard{background:var(--panel); border:1px dashed var(--line); border-radius:14px; padding:26px 20px; text-align:center; color:var(--ink-soft);}
+.emptyCard b{display:block; color:var(--ink); font-size:15.5px; margin-bottom:5px;}
+.roomline{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 14px;
+  display:flex; align-items:center; gap:12px; font-size:14px; margin-bottom:9px;}
+.roomline .grow{flex:1; min-width:0;}
+.roomline .rn{font-weight:600;}
+.roomline .rs{font-size:12.5px; color:var(--ink-soft); margin-top:2px;}
+.foothelp{margin-top:16px; font-size:13.5px; color:var(--ink-soft); line-height:1.5;}
+
+/* ---- class view ---- */
+#classView{flex-direction:column;}
+#classTools{display:flex; align-items:center; gap:8px; padding:9px 14px; background:var(--panel);
+  border-bottom:1px solid var(--line); flex-wrap:wrap; z-index:30; position:relative; flex:none;}
+.inlineName{font-weight:700; font-size:18px; border:1px solid transparent; background:transparent;
+  border-radius:9px; padding:6px 9px; max-width:min(300px,42vw); min-width:90px;}
+.inlineName:hover{border-color:var(--line); background:#fff;}
+.inlineName:focus{border-color:#b0a68f; background:#fff;}
+#seatCount{font-size:13px; color:var(--ink-soft); white-space:nowrap;}
+#seatCount.short{color:var(--warn); font-weight:650;}
+#classTools .spacer{flex:1;}
+.toolActions{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
+@media (max-width:760px){
+  #classTools{gap:6px;}
+  .toolActions{width:100%; margin-top:2px;}
+  #classTools .spacer{display:none;}
+  #seatCount{margin-left:auto;}
+}
+.warnpill{background:var(--warnbg); border-color:var(--warnline); color:#8a5b13; font-weight:640;}
+.warnpill:hover{background:#fbebd3; border-color:#dcbc82;}
+
+#classBody{flex:1; min-height:0; display:flex;}
+#canvasCol{flex:1; min-width:0; display:flex; flex-direction:column; position:relative;}
+#canvasScroller{flex:1; min-height:0; overflow:auto; position:relative; padding:16px; display:flex;
+  align-items:center; justify-content:center;}
+#stageBox{position:relative; margin:auto;}
+#stage{position:absolute; top:0; left:0; transform-origin:0 0;}
+#editRoomBtn{position:absolute; top:12px; right:14px; z-index:18; background:#fffdf7; box-shadow:var(--shadow);}
+
+/* room objects */
+.robj{position:absolute; border-radius:14px;}
+.robj .rlabel{position:absolute; left:9px; top:-11px; background:var(--paper); padding:0 9px; border-radius:99px;
+  font-size:15px; line-height:21px; font-weight:750; letter-spacing:.3px; pointer-events:none;}
+.robj.ellipse{border-radius:50%;}
+.robj.prop{background:#eeebe2; border:1.5px dashed #c9c2b2;}
+.robj.prop .rlabel{left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; background:none;
+  padding:0; font-size:15px; font-weight:600; color:var(--ink-soft); letter-spacing:0;}
+
+/* seats */
+.seat{position:absolute; width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:12px;
+  display:flex; align-items:center; justify-content:center; text-align:center;}
+.seat.empty{border:2px dashed rgba(90,80,60,.32); background:rgba(255,255,255,.5);}
+.seat.droptarget{outline:3px solid var(--ink); outline-offset:2px; border-radius:13px; background:rgba(255,255,255,.9);}
+.seat.locate{outline:3px solid var(--ink); outline-offset:2px; border-radius:13px; z-index:6;}
+.seat.warnseat::after{content:""; position:absolute; inset:-3px; border-radius:13px; border:2.5px solid #dfa53c; pointer-events:none;}
+.warnbadge{position:absolute; top:-8px; right:-8px; width:19px; height:19px; border-radius:50%;
+  background:#dfa53c; color:#fff; font-size:12px; font-weight:800; display:flex; align-items:center;
+  justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.25); z-index:5;}
+.tshuffle{opacity:0; transition:opacity .18s; pointer-events:none;}
+.robj:hover .tshuffle, .tshuffle:focus-visible{opacity:1; pointer-events:auto;}
+
+/* name card */
+.scard{width:100%; height:100%; background:#fff; border-radius:11px; box-shadow:0 1px 3px rgba(60,50,30,.2);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; padding:2px 3px;
+  position:relative; touch-action:none; user-select:none; -webkit-user-select:none; cursor:grab;
+  border:2px solid transparent; overflow:hidden;}
+.scard:active{cursor:grabbing;}
+.scard .n1{font-weight:700; line-height:1.06; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  max-width:100%; word-break:keep-all; overflow-wrap:normal; hyphens:none; pointer-events:none;}
+.scard .n2{font-weight:560; line-height:1.05; color:var(--ink-soft); white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis; max-width:100%; margin-top:1px; pointer-events:none;}
+.scard .notedot{position:absolute; bottom:2px; right:4px; font-size:9px; opacity:.6; pointer-events:none;}
+.scard .tagstrip{position:absolute; left:4px; bottom:4px; display:flex; gap:2px; pointer-events:none;}
+.scard .tagstrip i{width:6px; height:6px; border-radius:50%; display:block;}
+.scard.selected{border-color:var(--ink); box-shadow:0 0 0 3px rgba(50,45,35,.18);}
+.scard.glow-red{border-color:var(--red); box-shadow:0 0 0 3px rgba(184,84,80,.32);}
+.scard.glow-green{border-color:var(--green); box-shadow:0 0 0 3px rgba(78,143,95,.32);}
+.scard.drag-src{opacity:.3;}
+
+/* not-seated strip */
+#benchBar{border-top:1px solid var(--line); background:var(--panel); padding:9px 14px 11px; flex:none; z-index:5;
+  max-height:31vh; overflow:auto;}
+#benchBar .bhead{font-size:13px; font-weight:650; margin-bottom:8px; display:flex; gap:9px; align-items:center; flex-wrap:wrap;}
+#benchBar .bhead .cta{font-weight:500; color:var(--ink-soft); font-size:12.5px;}
+#benchDrop{display:flex; flex-wrap:wrap; gap:8px;}
+#benchDrop .benchseat{width:82px; height:50px;}
+#benchDrop .benchseat .scard .n1{font-size:13px;}
+#benchDrop .benchseat .scard .n2{font-size:10px;}
+#benchBar.droptarget{background:#f3efe4; outline:2px dashed var(--ink); outline-offset:-5px;}
+#benchBar .allseated{color:var(--ink-soft); font-size:13.5px; display:flex; align-items:center; gap:8px;}
+
+/* coach / empty state over the chart */
+#coach{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:14;
+  background:rgba(246,243,236,.86); padding:22px; pointer-events:none;}
+#coach .box{background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow-lg);
+  padding:22px 24px; max-width:400px; pointer-events:auto;}
+#coach h3{font-size:17.5px; margin-bottom:12px;}
+#coach ol{margin:0; padding-left:20px; color:var(--ink-soft); font-size:14.5px; line-height:1.65;}
+#coach ol b{color:var(--ink); font-weight:640;}
+#coach .after{margin:14px 0 0; font-size:13.5px; color:var(--ink-soft);}
+
+/* action popover for a picked student */
+#pickBar{position:fixed; width:246px; flex-direction:column; align-items:stretch; background:#fff;
+  border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-lg); display:flex; gap:5px;
+  padding:11px; z-index:60;}
+#pickBar .who{font-weight:700; display:flex; align-items:center; gap:6px; padding-bottom:2px;}
+#pickBar .who span{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#pickBar .hint{font-size:12.5px; color:var(--ink-soft); padding:0 2px 4px; line-height:1.35;}
+#pickBar .btn{justify-content:flex-start; text-align:left;}
+#pairBar{position:absolute; left:50%; top:14px; transform:translateX(-50%); background:var(--ink); color:#fff;
+  padding:11px 17px; border-radius:13px; z-index:20; box-shadow:var(--shadow-lg); display:flex; gap:14px;
+  align-items:center; max-width:92%; font-size:14.5px;}
+#pairBar button{color:#fff; text-decoration:underline; font-weight:600;}
+
+/* ---- students panel ---- */
+#roster{width:320px; flex:none; border-left:1px solid var(--line); background:var(--panel);
+  display:flex; flex-direction:column; min-height:0;}
+#roster .rhead{padding:13px 13px 10px; border-bottom:1px solid var(--line); flex:none;}
+#roster .rtitle{display:flex; align-items:center; gap:8px; margin-bottom:9px;}
+#roster .rtitle h3{font-size:15.5px;}
+#roster .rtitle .ct{font-size:12.5px; color:var(--ink-soft);}
+#addStudentInput,#rosterSearch{width:100%;}
+#rosterSearch{margin-top:8px;}
+#pasteBox{margin-top:9px;}
+#pasteBox textarea{width:100%; height:104px; resize:vertical;}
+#pasteBox .ph{font-size:12.5px; color:var(--ink-soft); margin:0 0 6px;}
+#rosterList{flex:1; overflow:auto; min-height:0; padding:4px 0 10px;}
+.rgwrap{border-left:4px solid transparent;}
+.rgroup{display:flex; align-items:center; gap:8px; padding:11px 12px 4px; font-weight:700; font-size:11.5px;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft);}
+.rgroup i{width:10px; height:10px; border-radius:3px; display:inline-block; flex:none;}
+.rgroup .gcount{font-weight:600; letter-spacing:0; text-transform:none; margin-left:auto; font-size:11.5px;}
+.rrow{display:flex; align-items:center; gap:9px; padding:8px 12px; border-bottom:1px solid var(--line-soft);
+  cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-y;}
+.rrow:hover{background:#faf7ee;}
+.rrow .rname{font-weight:560; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+.rrow.hidden-st .rname{color:var(--ink-faint); text-decoration:line-through;}
+.rrow .rmeta{display:flex; gap:6px; align-items:center; flex:none;}
+.rrow .unseatdot{width:9px; height:9px; border-radius:50%; background:#cfc8b8; flex:none;}
+.rrow .unseatdot.is{background:var(--orange);}
+.rrow.pickedrow{background:#efe9d9; box-shadow:inset 0 0 0 1.5px var(--ink);}
+.rrow.hoverrow{background:#f3edde;}
+.rrow .rpick{width:17px; height:17px; accent-color:var(--ink); flex:none;}
+.tagchip{font-size:10.5px; padding:1px 7px; border-radius:99px; color:#fff; font-weight:600; white-space:nowrap;}
+#selectBar{padding:9px 12px; background:#f2eee1; border-bottom:1px solid var(--line); display:flex;
+  flex-wrap:wrap; gap:6px; align-items:center; font-size:13.5px; flex:none;}
+#rulesBlock{border-top:1px solid var(--line); max-height:32%; overflow:auto; flex:none;}
+.rulehead{padding:10px 12px; font-weight:650; font-size:13.5px; display:flex; align-items:center;
+  cursor:pointer; color:var(--ink-soft);}
+.rulehead:hover{color:var(--ink);}
+.rulerow{display:flex; align-items:center; gap:8px; padding:7px 12px; font-size:13.5px; border-top:1px solid var(--line-soft);}
+.rulerow .rtext{flex:1;}
+.rulerow .apart{color:var(--red); font-weight:700;}
+.rulerow .together{color:var(--green); font-weight:700;}
+#rosterFoot{border-top:1px solid var(--line); padding:8px 10px; display:flex; gap:8px; align-items:center; flex:none;}
+#rosterFoot .btn{font-size:13px;}
+#notesDock{border-top:1px solid var(--line); background:#fbf8f1; flex:none;}
+#notesDock .nhead{padding:8px 14px; font-size:13px; font-weight:600; color:var(--ink-soft); cursor:pointer;
+  display:flex; align-items:center; gap:7px;}
+#notesDock .nhead:hover{color:var(--ink);}
+#notesDock textarea{width:100%; border:none; background:transparent; resize:vertical; min-height:62px;
+  max-height:180px; padding:0 14px 10px; font:14px/1.5 inherit; color:var(--ink); outline:none;}
+
+/* mobile / tablet stacking */
+#panelToggle{display:none;}
+#rosterScrim{display:none;}
+@media (max-width:1080px){ #roster{width:288px;} }
+@media (max-width:620px){
+  #editRoomBtn span.lbl{display:none;}
+}
+@media (max-width:860px){
+  #panelToggle{display:inline-flex;}
+  #roster{position:fixed; top:0; right:0; bottom:0; width:min(340px,88vw); z-index:120;
+    box-shadow:-8px 0 30px rgba(40,30,10,.22); transform:translateX(101%); transition:transform .22s ease;}
+  #roster.open{transform:translateX(0);}
+  #rosterScrim{display:block; position:fixed; inset:0; background:rgba(50,44,32,.35); z-index:110;}
+  .inlineName{font-size:16.5px;}
+}
+
+/* ---- room editor ---- */
+#editorView #canvasScroller2{background:
+  linear-gradient(rgba(120,110,90,.07) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(120,110,90,.07) 1px, transparent 1px); background-size:30px 30px;}
+#editorTools{display:flex; align-items:center; gap:8px; padding:9px 14px; background:var(--panel);
+  border-bottom:1px solid var(--line); flex-wrap:wrap; position:relative; z-index:30; flex:none;}
+#editorHint{padding:8px 14px; background:#f4f0e5; border-bottom:1px solid var(--line); font-size:13.5px;
+  color:var(--ink-soft); flex:none; display:flex; gap:9px; align-items:center;}
+.robj.editable{cursor:grab; touch-action:none;}
+#classView .robj{cursor:grab; touch-action:none;}
+.robj.selectedObj{outline:2.5px solid var(--ink); outline-offset:3px;}
+.robj.nudging{outline:2px dashed var(--ink); outline-offset:3px;}
+.handle{position:absolute; width:24px; height:24px; margin:-12px 0 0 -12px; background:#fff;
+  border:2px solid var(--ink); border-radius:7px; cursor:nwse-resize; z-index:32; touch-action:none;}
+.objbtns{position:absolute; transform:translateX(-50%); display:flex; gap:5px; z-index:32; white-space:nowrap;
+  background:#fff; border:1px solid var(--line); border-radius:12px; padding:5px; box-shadow:var(--shadow-lg);}
+.objbtns .btn{min-height:32px; padding:5px 10px; font-size:13px; font-weight:600;}
+.seat.editseat{cursor:grab; touch-action:none;}
+.seat.editseat:hover{outline:2px solid var(--ink); outline-offset:1px;}
+.seat.selseat{outline:2.5px solid var(--ink) !important; outline-offset:2px;}
+#propPanel{position:absolute; right:14px; top:14px; width:244px; background:#fff; border:1px solid var(--line);
+  border-radius:14px; box-shadow:var(--shadow-lg); padding:13px; z-index:25; max-height:calc(100% - 28px); overflow:auto;}
+#propPanel .prow{margin-bottom:12px;}
+#propPanel label{display:block; font-size:12px; color:var(--ink-soft); font-weight:650; margin-bottom:4px;}
+#propPanel input[type=text],#propPanel select{width:100%;}
+.swatches{display:flex; gap:6px; flex-wrap:wrap;}
+.swatch{width:27px; height:27px; border-radius:8px; border:2px solid transparent; cursor:pointer;}
+.swatch.on{border-color:var(--ink); box-shadow:0 0 0 2px #fff inset;}
+.stepper{display:flex; align-items:center; gap:8px;}
+.stepper .btn{min-height:34px; padding:4px 12px; font-size:16px; font-weight:700;}
+.stepper .val{font-weight:700; min-width:22px; text-align:center; font-variant-numeric:tabular-nums;}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#fff; width:100%;}
+.seg button{padding:8px 12px; min-height:36px; flex:1; font-size:13.5px;}
+.seg button.on{background:var(--ink); color:#fff;}
+
+/* ============ modals, toasts ============ */
+#modalWrap{position:fixed; inset:0; background:rgba(50,44,32,.4); z-index:200; display:flex;
+  align-items:center; justify-content:center; padding:20px;}
+.modal{background:var(--panel); border-radius:17px; box-shadow:0 14px 44px rgba(40,30,10,.32); width:100%;
+  max-width:520px; max-height:88vh; display:flex; flex-direction:column;}
+.modal.wide{max-width:660px;}
+.modal .mhead{display:flex; align-items:center; gap:10px; padding:18px 20px 10px;}
+.modal .mhead h2{font-size:18.5px; flex:1;}
+.modal .mbody{padding:4px 20px 18px; overflow:auto;}
+.modal .mfoot{padding:13px 20px 17px; display:flex; gap:9px; justify-content:flex-end; border-top:1px solid var(--line);}
+.modal p{margin:9px 0; line-height:1.55;}
+.checkrow{display:flex; align-items:center; gap:11px; padding:9px 0; font-size:15px; cursor:pointer;}
+.checkrow input{width:18px; height:18px; accent-color:var(--ink); flex:none;}
+.checkrow .cd{font-size:12.5px; color:var(--ink-soft); display:block; margin-top:1px;}
+.vrow{display:flex; align-items:center; gap:10px; padding:11px 4px; border-bottom:1px solid var(--line-soft);}
+.vrow .vname{font-weight:620;}
+.vrow .vdate{font-size:12.5px; color:var(--ink-soft); margin-top:1px;}
+.vrow .grow{flex:1; min-width:0;}
+.vpreview{background:#f5f1e7; border-radius:11px; padding:11px 13px; font-size:13px; margin:2px 0 10px; white-space:pre-wrap;}
+.autoTag{font-size:11px; background:#eee8da; color:var(--ink-soft); border-radius:99px; padding:1px 8px; font-weight:600;}
+kbd{background:#eee8da; border-radius:6px; padding:2px 7px; font:12.5px ui-monospace, monospace;
+  border:1px solid #ddd5c2; border-bottom-width:2px;}
+.shortcutrow{display:flex; justify-content:space-between; gap:14px; padding:6px 0; font-size:14px; align-items:center;}
+.helpStep{display:flex; gap:13px; padding:9px 0; align-items:flex-start;}
+.helpStep .num{width:25px; height:25px; border-radius:50%; background:var(--ink); color:#fff; font-size:13px;
+  font-weight:700; display:flex; align-items:center; justify-content:center; flex:none; margin-top:1px;}
+.helpStep .txt{flex:1; font-size:14.5px; line-height:1.5;}
+.tagrow{display:flex; align-items:center; gap:9px; padding:8px 0; border-bottom:1px solid var(--line-soft);}
+.tagrow input[type=text]{flex:1;}
+.rulebuilder{display:flex; flex-wrap:wrap; gap:7px; align-items:center; background:#f5f1e7; padding:11px;
+  border-radius:11px; margin-top:11px; font-size:14px;}
+.rulebuilder select{padding:7px 9px;}
+
+#toasts{position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:400; display:flex;
+  flex-direction:column; gap:8px; align-items:center; width:min(580px,92vw);}
+.toast{background:var(--ink); color:#fff; border-radius:13px; padding:12px 14px 12px 17px; box-shadow:var(--shadow-lg);
+  display:flex; gap:12px; align-items:center; font-size:14.5px; width:100%;}
+.toast .grow{flex:1;}
+.toast button{color:#fff; font-weight:700; flex:none; border:1px solid rgba(255,255,255,.3);
+  border-radius:8px; padding:5px 11px; font-size:13.5px;}
+.toast button:hover{background:rgba(255,255,255,.14);}
+.toast button.plain{border-color:transparent; color:#cdc6b3; padding:5px 7px;}
+
+#ctxMenu{position:fixed; z-index:500; background:#fff; border:1px solid var(--line); border-radius:13px;
+  box-shadow:var(--shadow-lg); padding:6px; min-width:212px;}
+#ctxMenu button{display:block; width:100%; text-align:left; padding:10px 12px; border-radius:9px; font-size:14.5px;}
+#ctxMenu button:hover{background:#f5f1e8;}
+#ghost{position:fixed; z-index:2000; pointer-events:none; width:82px; height:54px; transform:translate(-50%,-62%) rotate(-2.5deg);}
+#ghost .scard{box-shadow:0 10px 26px rgba(50,40,20,.38);}
+#ghost .scard .n1{font-size:13.5px;}
+#ghost .scard .n2{font-size:10px;}
+
+/* ============ print ============ */
+#printRoot{display:none;}
+@media print{
+  @page{size:letter landscape; margin:0.3in;}
+  body{background:#fff;}
+  #app,#toasts,#ghost,#ctxMenu,#modalWrap,#storageBanner,#pickBar,#rosterScrim{display:none !important;}
+  #printRoot{display:block !important;}
+  .pPage{width:10.4in; height:7.4in; position:relative; overflow:hidden; page-break-after:avoid;}
+  .pHead{display:flex; gap:28px; align-items:baseline; font-size:15px; padding:0 4px 8px;}
+  .pHead .pt{font-weight:700; font-size:19px;}
+  .pHead .pf{display:flex; gap:8px; align-items:baseline;}
+  .pHead .pfl{font-weight:650; font-size:13px;}
+  .pHead .pfv{border-bottom:1.4px solid #555; min-width:1.3in; padding:0 6px 1px;}
+  .pStageBox{position:relative; margin:0 auto;}
+  .pStage{position:absolute; top:0; left:0; transform-origin:0 0;}
+  .pObj{position:absolute; border-radius:13px; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+  .pObj.ellipse{border-radius:50%;}
+  .pObj .rlabel{position:absolute; left:9px; top:-10px; background:#fff; padding:0 7px; border-radius:99px;
+    font-weight:750; font-size:14px; line-height:19px;}
+  .pObj.pprop .rlabel{left:0; right:0; top:50%; transform:translateY(-50%); text-align:center; background:none;
+    padding:0; font-size:15px; font-weight:600;}
+  .pSeat{position:absolute; width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:11px; background:#fff;
+    border:1.6px solid #666; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:2px; overflow:hidden;}
+  .pSeat .pn1{font-weight:750; line-height:1.05; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
+  .pSeat .pn2{font-weight:500; line-height:1.05; color:#555; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
+  .pSeat .pmeta{font-size:7.5px; line-height:1.1; color:#666; margin-top:1px; max-width:100%; overflow:hidden;}
+  .pFoot{position:absolute; left:0; right:0; bottom:0; font-size:11.5px; padding:4px 4px 0; border-top:1px solid #999;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="storageBanner" class="hidden">
+    <span id="storageBannerText" style="flex:1"></span>
+    <button class="btn small" onclick="saveBackup()">Save a backup file</button>
+    <button class="btn small quiet" onclick="hide('storageBanner')">Dismiss</button>
+  </div>
+
+  <div id="topbar">
+    <button class="btn quiet icon hidden" id="backBtn" title="Back to your classes" aria-label="Back to your classes">←</button>
+    <div class="brand"><span class="dots"><i style="background:var(--yellow)"></i><i style="background:var(--blue)"></i><i style="background:var(--red)"></i></span><span>Seating Charts</span></div>
+    <span id="saveState"></span>
+    <button class="btn quiet small" id="undoBtn" title="Undo (Ctrl+Z)"><span class="ic">↩</span> Undo</button>
+    <button class="btn quiet icon" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↪</button>
+    <div class="anchor">
+      <button class="btn quiet icon" id="gearBtn" title="More" aria-label="More">☰</button>
+      <div class="menu hidden" id="gearMenu">
+        <button onclick="closeMenus(); openHelp()">How to use this</button>
+        <hr>
+        <div class="mlabel">Names on the chart</div>
+        <button id="nameModeItem" onclick="closeMenus(); openNameModes()">Change how names show…</button>
+        <hr>
+        <div class="mlabel">Keeping your work safe</div>
+        <button onclick="closeMenus(); saveBackup()">Save a backup file</button>
+        <button onclick="closeMenus(); restoreBackupPick()">Open a backup file…</button>
+        <div class="mnote">Everything lives on this computer only. A backup file lets you move to another computer.</div>
+        <hr>
+        <button onclick="closeMenus(); openSeatingRules()">Labels &amp; automatic rules</button>
+        <button onclick="closeMenus(); addSampleClass()">Show me the example class</button>
+        <button class="danger" onclick="closeMenus(); eraseEverything()">Delete everything…</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <div class="view" id="homeView"><div class="wrap" id="homeWrap"></div></div>
+
+  <!-- ============ CLASS ============ -->
+  <div class="view hidden" id="classView">
+    <div id="classTools"></div>
+    <div id="classBody">
+      <div id="canvasCol">
+        <div id="canvasScroller"><div id="stageBox"><div id="stage"></div></div></div>
+        <button id="editRoomBtn" class="btn" onclick="openEditorFromClass()" title="Move tables and change how many seats there are"><span class="ic">✎</span> <span class="lbl">Edit this room</span></button>
+        <div id="coach" class="hidden"></div>
+        <div id="pairBar" class="hidden"></div>
+        <div id="benchBar"></div>
+        <div id="notesDock">
+          <div class="nhead" id="notesHead"></div>
+          <textarea id="classNotesArea" class="hidden" placeholder="Anything you want to remember — kiln day, sub plans, who needs a partner." rows="2"></textarea>
+        </div>
+      </div>
+      <div id="roster"></div>
+    </div>
+  </div>
+
+  <!-- ============ ROOM EDITOR ============ -->
+  <div class="view hidden" id="editorView">
+    <div id="editorTools"></div>
+    <div id="editorHint"></div>
+    <div style="flex:1;min-height:0;display:flex;position:relative;">
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;position:relative;">
+        <div id="canvasScroller2" style="flex:1;min-height:0;overflow:auto;position:relative;padding:16px;">
+          <div id="stageBox2" style="position:relative;margin:0 auto;"><div id="stage2" style="position:absolute;top:0;left:0;transform-origin:0 0;"></div></div>
+        </div>
+        <div id="propPanel" class="hidden"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="rosterScrim" class="hidden" onclick="closeRosterPanel()"></div>
+<div id="pickBar" class="hidden"></div>
+<div id="modalWrap" class="hidden"></div>
+<div id="toasts"></div>
+<div id="ghost" class="hidden"></div>
+<div id="ctxMenu" class="hidden"></div>
+<div id="printRoot"></div>
+<input type="file" id="restoreFile" class="hidden" accept=".json,application/json">
+
+<script>
+"use strict";
+/* ================================================================
+   Small helpers
+================================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+const deep = o => JSON.parse(JSON.stringify(o));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const plural = (n, one, many) => n + " " + (n === 1 ? one : (many || one + "s"));
+function show(id){ $(id).classList.remove("hidden"); }
+function hide(id){ $(id).classList.add("hidden"); }
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function fmtDate(ts){
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined,{month:"short",day:"numeric"}) + " at " +
+         d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+}
+
+/* Names: first name is what a teacher reads across the room. */
+function nameParts(name){
+  const p = String(name||"").trim().split(/\s+/).filter(Boolean);
+  return { first: p[0] || "", rest: p.slice(1).join(" ") };
+}
+function initialsOf(name){
+  const p = String(name||"").trim().split(/\s+/).filter(Boolean);
+  if(!p.length) return "";
+  return p.slice(0,2).map(x => x[0].toUpperCase()).join(".") + ".";
+}
+
+const TABLE_COLORS = [["Blue","#3E6FA3"],["Green","#4E8F5F"],["Yellow","#C08D22"],["Orange","#C97B3D"],
+  ["Red","#B85450"],["Purple","#7D6BA0"],["Teal","#3F8F8A"],["Pink","#C06A8C"],["Brown","#8A6A4F"],["Gray","#8A8578"]];
+const TAG_COLORS = ["#3E6FA3","#4E8F5F","#C08D22","#C97B3D","#B85450","#7D6BA0","#3F8F8A","#C06A8C"];
+const LW = 1100, LH = 690;   // the room's own coordinate space
+const SEAT = 64;
+
+/* ================================================================
+   State, saving, undo
+================================================================ */
+const KEY = "seatingCharts.v1";
+let S = null, storageOk = true;
+let undoStack = [], redoStack = [];
+const UNDO_MAX = 250;
+
+const U = {
+  view:"home", classId:null, roomId:null, returnTo:"home",
+  pick:null, pairing:null, multi:new Set(), search:"",
+  showHidden:false, pasteOpen:false, rulesOpen:true, notesOpen:false, panelOpen:false,
+  selObj:null, selSeat:null, warnIdx:0,
+  printOpts:{ names:"chart", notes:false, tags:false, blank:false, list:false }
+};
+
+function testStorage(){ try{ localStorage.setItem("__t","1"); localStorage.removeItem("__t"); return true; }catch(e){ return false; } }
+function persist(){
+  if(!storageOk){ setSaveState(); return; }
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); setSaveState(true); }
+  catch(e){ storageOk = false; storageProblem(); }
+}
+let saveFadeTimer = null;
+function setSaveState(){
+  const el = $("saveState");
+  if(!storageOk){ el.textContent = "Not saving on this computer"; el.classList.add("warn"); el.style.opacity = 1; return; }
+  el.classList.remove("warn");
+  el.textContent = "Saved";
+  el.style.opacity = 1;
+  clearTimeout(saveFadeTimer);
+  saveFadeTimer = setTimeout(() => { el.style.opacity = 0; }, 1600);
+}
+function storageProblem(){
+  $("storageBannerText").textContent = "This computer isn't letting the app save your work right now. Everything still works — but save a backup file before you close this tab, or it will be gone.";
+  show("storageBanner"); setSaveState();
+}
+
+/* Every change goes through here, so every change can be undone. */
+function mutate(label, fn){
+  const snap = JSON.stringify(S);
+  fn();
+  undoStack.push({ label, snap });
+  if(undoStack.length > UNDO_MAX) undoStack.shift();
+  redoStack = [];
+  persist(); render();
+}
+function undo(){
+  if(!undoStack.length) return;
+  const e = undoStack.pop();
+  redoStack.push({ label:e.label, snap: JSON.stringify(S) });
+  S = JSON.parse(e.snap);
+  healRefs(); persist(); render();
+  toast("Undone: " + e.label.toLowerCase(), { ms:2200 });
+}
+function redo(){
+  if(!redoStack.length) return;
+  const e = redoStack.pop();
+  undoStack.push({ label:e.label, snap: JSON.stringify(S) });
+  S = JSON.parse(e.snap);
+  healRefs(); persist(); render();
+}
+function healRefs(){
+  if(U.classId && !S.classes.find(c => c.id === U.classId)){ U.classId = null; U.view = "home"; }
+  if(U.roomId && !S.rooms.find(r => r.id === U.roomId)){ U.roomId = null; if(U.view === "editor") U.view = "home"; }
+  U.pick = null; U.pairing = null; U.selObj = null; U.selSeat = null;
+  const c = curClass();
+  U.multi = new Set([...U.multi].filter(id => c && c.students.find(s => s.id === id)));
+}
+
+/* ================================================================
+   Example data
+================================================================ */
+function makeTable(label, color, x, y, w, h, arrangement, count, labels){
+  const t = { id:uid(), kind:"table", label, color, shape:"rect", x, y, w, h, rotation:0,
+    seatArrangement:arrangement, seatCount:count, seats:[] };
+  applySeatAuto(t);
+  if(labels) t.seats.forEach((s,i) => { if(labels[i]) s.label = labels[i]; });
+  return t;
+}
+function makeSampleClass(room){
+  const names = ["Fox Alvarez","Wren Baptiste","Otter Chen","Maple Delgado","River Eastman","Juniper Farid",
+                 "Robin Gallagher","Clover Haddad","Birch Iversen","Aspen Jarvis","Finch Kowalski","Hazel Lindqvist"];
+  const students = names.map(n => ({ id:uid(), name:n, notes:"", tagIds:[], hidden:false }));
+  const cls = { id:uid(), name:"Example class", layoutNote:"", roomId: room ? room.id : null,
+    notes:"This class is here so you can try things without worrying. Drag a name onto a seat, or press “Seat everyone.” Delete it whenever you like.",
+    students, seating:{}, pairRules:[], saved:[], hidden:false, sample:true };
+  if(room){
+    const seatIds = allSeats(room).map(x => x.seat.id);
+    students.slice(0,9).forEach((st,i) => { if(seatIds[i]) cls.seating[seatIds[i]] = st.id; });
+  }
+  cls.pairRules.push({ id:uid(), type:"separate", studentA:students[0].id, studentB:students[1].id });
+  return cls;
+}
+function seedState(){
+  const blue   = makeTable("Blue",   "#3E6FA3", 300,  46, 470, 74, "row", 5, ["5","4","3","2","1"]);
+  const green  = makeTable("Green",  "#4E8F5F",  96, 190,  84, 380, "row", 5, ["1","2","3","4","5"]);
+  const yellow = makeTable("Yellow", "#C08D22", 388, 210,  84, 380, "row", 5, ["1","2","3","4","5"]);
+  const orange = makeTable("Orange", "#C97B3D", 574, 210,  84, 380, "row", 5, ["1","2","3","4","5"]);
+  const red    = makeTable("Red",    "#B85450", 812, 180, 190, 330, "grid", 8, ["7","8","6","4","5","3","1","2"]);
+  const rug    = { id:uid(), kind:"prop", label:"Rug", color:"#8A8578", shape:"rect",
+    x:130, y:612, w:420, h:64, rotation:0, seatArrangement:"row", seatCount:0, seats:[] };
+  const room = { id:uid(), name:"Art room", objects:[blue, green, yellow, orange, red, rug] };
+  return {
+    schemaVersion:2, showWelcome:true, nameMode:"firstLast", rosterMode:"table",
+    rooms:[room],
+    tags:[{ id:uid(), name:"Chatty", color:"#C97B3D" }, { id:uid(), name:"Helper", color:"#4E8F5F" }],
+    tagRules:[],
+    classes:[makeSampleClass(room)]
+  };
+}
+
+function loadState(){
+  storageOk = testStorage();
+  let raw = null;
+  if(storageOk){ try{ raw = localStorage.getItem(KEY); }catch(e){ storageOk = false; } }
+  if(raw){ try{ const d = JSON.parse(raw); if(d && Array.isArray(d.classes)) S = migrate(d); }catch(e){} }
+  if(!S) S = seedState();
+  if(!storageOk) storageProblem();
+}
+/* Older saves used different words for the same things. Bring them forward quietly. */
+function migrate(d){
+  if(!d.rooms && Array.isArray(d.layouts)) d.rooms = d.layouts;
+  delete d.layouts;
+  if(!Array.isArray(d.rooms)) d.rooms = [];
+  if(!Array.isArray(d.tags)) d.tags = [];
+  if(!Array.isArray(d.tagRules)) d.tagRules = [];
+  if(typeof d.nameMode !== "string") d.nameMode = d.prefsInitials ? "initials" : "firstLast";
+  if(typeof d.rosterMode !== "string") d.rosterMode = d.prefsRoster || "table";
+  if(typeof d.showWelcome !== "boolean") d.showWelcome = false;
+  d.classes.forEach(c => {
+    if(!c.roomId && c.layoutId) c.roomId = c.layoutId;
+    delete c.layoutId;
+    if(!Array.isArray(c.saved)) c.saved = Array.isArray(c.versions) ? c.versions : [];
+    delete c.versions;
+    if(!Array.isArray(c.pairRules)) c.pairRules = [];
+    if(!c.seating) c.seating = {};
+    if(typeof c.hidden !== "boolean") c.hidden = !!c.archived;
+    delete c.archived;
+    c.students.forEach(s => {
+      if(typeof s.hidden !== "boolean") s.hidden = !!s.archived;
+      delete s.archived;
+      if(!Array.isArray(s.tagIds)) s.tagIds = [];
+    });
+  });
+  d.rooms.forEach(r => r.objects.forEach(o => { if(!Array.isArray(o.seats)) o.seats = []; }));
+  return d;
+}
+
+/* accessors */
+const curClass = () => S.classes.find(c => c.id === U.classId) || null;
+const roomById = id => S.rooms.find(r => r.id === id) || null;
+const curRoom = () => U.view === "editor" ? roomById(U.roomId) : (curClass() ? roomById(curClass().roomId) : null);
+const studentById = (cls, id) => cls.students.find(s => s.id === id) || null;
+const tagById = id => S.tags.find(t => t.id === id) || null;
+const liveStudents = cls => cls.students.filter(s => !s.hidden);
+function seatOfStudent(cls, studentId){ for(const k in cls.seating) if(cls.seating[k] === studentId) return k; return null; }
+
+/* ================================================================
+   Seat geometry
+================================================================ */
+function autoSeatPositions(obj){
+  const n = obj.seatCount, w = obj.w, h = obj.h, out = [];
+  if(n <= 0) return out;
+  const arr = obj.seatArrangement || "perimeter";
+  if(arr === "row"){
+    if(w >= h){
+      const usable = Math.max(w - 14, n * 10), step = usable / n;
+      for(let i=0;i<n;i++) out.push({ x: 7 + step*(i+0.5), y: h/2 });
+    }else{
+      const usable = Math.max(h - 14, n * 10), step = usable / n;
+      for(let i=0;i<n;i++) out.push({ x: w/2, y: 7 + step*(i+0.5) });
+    }
+  } else if(arr === "grid"){
+    let cols = Math.max(1, Math.round(Math.sqrt(n * (w / Math.max(h,1)))));
+    cols = clamp(cols, 1, n);
+    const rows = Math.ceil(n / cols);
+    let k = 0;
+    for(let r=0;r<rows;r++){
+      const inRow = Math.min(cols, n - r*cols);
+      for(let c=0;c<inRow;c++){
+        out.push({ x: w * (c + 0.5) / inRow, y: h * (r + 0.5) / rows });
+        k++;
+      }
+    }
+  } else { // perimeter
+    const per = 2*(w+h), step = per / n;
+    for(let i=0;i<n;i++){
+      let d = (step * (i + 0.5)) % per;
+      if(d < w) out.push({ x:d, y:0 });
+      else if(d < w+h) out.push({ x:w, y:d-w });
+      else if(d < 2*w+h) out.push({ x: w-(d-w-h), y:h });
+      else out.push({ x:0, y: h-(d-2*w-h) });
+    }
+  }
+  return out;
+}
+function applySeatAuto(obj){
+  const want = autoSeatPositions(obj);
+  const removed = [];
+  while(obj.seats.length > want.length) removed.push(obj.seats.pop().id);
+  while(obj.seats.length < want.length) obj.seats.push({ id:uid(), label:String(obj.seats.length+1), offsetX:0, offsetY:0, custom:false });
+  obj.seats.forEach((s,i) => { if(!s.custom && want[i]){ s.offsetX = want[i].x; s.offsetY = want[i].y; } });
+  return removed;
+}
+function seatGlobal(obj, seat){
+  const cx = obj.x + obj.w/2, cy = obj.y + obj.h/2;
+  const dx = seat.offsetX - obj.w/2, dy = seat.offsetY - obj.h/2;
+  const r = (obj.rotation || 0) * Math.PI/180;
+  return { x: cx + dx*Math.cos(r) - dy*Math.sin(r), y: cy + dx*Math.sin(r) + dy*Math.cos(r) };
+}
+function allSeats(room){
+  const out = [];
+  if(!room) return out;
+  room.objects.forEach(o => { if(o.kind === "table") o.seats.forEach(s => {
+    const g = seatGlobal(o, s);
+    out.push({ seat:s, obj:o, gx:g.x, gy:g.y });
+  }); });
+  return out;
+}
+const seatTotal = room => allSeats(room).length;
+
+/* The chart should fill the screen, so measure what's actually in the room. */
+function contentBox(room){
+  let x0=1e9, y0=1e9, x1=-1e9, y1=-1e9, any=false;
+  const add = (x,y) => { x0=Math.min(x0,x); y0=Math.min(y0,y); x1=Math.max(x1,x); y1=Math.max(y1,y); any=true; };
+  (room ? room.objects : []).forEach(o => {
+    const cx = o.x+o.w/2, cy = o.y+o.h/2, r = (o.rotation||0)*Math.PI/180;
+    const cs = Math.cos(r), sn = Math.sin(r);
+    [[-o.w/2,-o.h/2],[o.w/2,-o.h/2],[o.w/2,o.h/2],[-o.w/2,o.h/2]].forEach(([lx,ly]) => {
+      add(cx + lx*cs - ly*sn, cy + lx*sn + ly*cs);
+    });
+    o.seats.forEach(s => { const g = seatGlobal(o,s); add(g.x-SEAT/2, g.y-SEAT/2); add(g.x+SEAT/2, g.y+SEAT/2); });
+  });
+  if(!any) return { x:0, y:0, w:LW, h:LH };
+  const pad = 34;
+  return { x:x0-pad, y:y0-pad, w:(x1-x0)+pad*2, h:(y1-y0)+pad*2 };
+}
+
+const ADJ_DIST = 118;
+function adjacency(room){
+  const seats = allSeats(room);
+  const byId = {}; seats.forEach(e => byId[e.seat.id] = e);
+  return {
+    seats, byId,
+    sameTable: (a,b) => byId[a] && byId[b] && byId[a].obj.id === byId[b].obj.id,
+    adjacent: (a,b) => { const A=byId[a], B=byId[b]; return A && B && Math.hypot(A.gx-B.gx, A.gy-B.gy) <= ADJ_DIST; }
+  };
+}
+
+/* ================================================================
+   Rules and things to check
+================================================================ */
+function cleanSeating(cls){
+  const room = roomById(cls.roomId);
+  const valid = new Set(); allSeats(room).forEach(e => valid.add(e.seat.id));
+  for(const k of Object.keys(cls.seating)){
+    const st = studentById(cls, cls.seating[k]);
+    if(!valid.has(k) || !st || st.hidden) delete cls.seating[k];
+  }
+}
+function computeWarnings(cls){
+  const room = roomById(cls.roomId);
+  const res = { bySeat:{}, list:[] };
+  if(!room) return res;
+  const adj = adjacency(room);
+  const seatOf = {}; for(const k in cls.seating) seatOf[cls.seating[k]] = k;
+  const add = (seatIds, msg) => { res.list.push({ seatIds, msg }); seatIds.forEach(s => (res.bySeat[s] = res.bySeat[s] || []).push(msg)); };
+
+  for(const r of cls.pairRules){
+    const a = studentById(cls, r.studentA), b = studentById(cls, r.studentB);
+    if(!a || !b) continue;
+    const sa = seatOf[a.id], sb = seatOf[b.id];
+    if(!sa || !sb) continue;
+    if(r.type === "separate"){
+      if(adj.sameTable(sa,sb)) add([sa,sb], `${a.name} and ${b.name} are at the same table, but you asked to keep them apart.`);
+      else if(adj.adjacent(sa,sb)) add([sa,sb], `${a.name} and ${b.name} are sitting right next to each other, but you asked to keep them apart.`);
+    } else {
+      if(!adj.sameTable(sa,sb)) add([sa,sb], `${a.name} and ${b.name} are at different tables, but you asked to keep them together.`);
+    }
+  }
+  const seated = Object.entries(cls.seating).map(([sid,stid]) => ({ sid, st:studentById(cls,stid) })).filter(e => e.st);
+  for(const tr of S.tagRules){
+    if(tr.type !== "avoid") continue;
+    const ta = tagById(tr.tagA), tb = tagById(tr.tagB);
+    if(!ta || !tb) continue;
+    for(let i=0;i<seated.length;i++) for(let j=i+1;j<seated.length;j++){
+      const A = seated[i], B = seated[j];
+      const hit = (A.st.tagIds.includes(tr.tagA) && B.st.tagIds.includes(tr.tagB)) ||
+                  (A.st.tagIds.includes(tr.tagB) && B.st.tagIds.includes(tr.tagA));
+      if(!hit) continue;
+      const near = tr.scope === "sameTable" ? adj.sameTable(A.sid,B.sid) : adj.adjacent(A.sid,B.sid);
+      if(near) add([A.sid,B.sid], `${A.st.name} (${ta.name}) and ${B.st.name} (${tb.name}) are ${tr.scope==="sameTable"?"at the same table":"next to each other"} — you asked to avoid that.`);
+    }
+  }
+  return res;
+}
+
+/* ================================================================
+   Moving people around
+================================================================ */
+function doPlace(cls, studentId, seatId){
+  const fromSeat = seatOfStudent(cls, studentId);
+  const sitting = cls.seating[seatId] || null;
+  if(sitting === studentId) return;
+  if(fromSeat) delete cls.seating[fromSeat];
+  cls.seating[seatId] = studentId;
+  if(sitting && fromSeat) cls.seating[fromSeat] = sitting;   // straight swap
+}
+function placeStudent(studentId, seatId){
+  const cls = curClass(); if(!cls) return;
+  const other = cls.seating[seatId];
+  const moved = other && other !== studentId ? [studentId, other] : [studentId];
+  const otherSt = other && other !== studentId ? studentById(cls, other) : null;
+  const wasSeated = !!seatOfStudent(cls, studentId);
+  withFlip(moved, () => mutate("Move a student", () => doPlace(cls, studentId, seatId)));
+  if(otherSt && !wasSeated) toast(`${nameParts(otherSt.name).first} moved to the not-seated row.`, { ms:3000, undo:true });
+}
+function unseatStudent(studentId){
+  const cls = curClass(); if(!cls) return;
+  const seat = seatOfStudent(cls, studentId);
+  if(!seat) return;
+  withFlip([studentId], () => mutate("Take a student out of their seat", () => { delete cls.seating[seat]; }));
+}
+/* slide the cards so a swap reads as a swap */
+function withFlip(ids, fn){
+  const before = {};
+  ids.forEach(id => { const el = document.querySelector(`[data-student-card="${id}"]`); if(el) before[id] = el.getBoundingClientRect(); });
+  fn();
+  requestAnimationFrame(() => {
+    ids.forEach(id => {
+      const el = document.querySelector(`[data-student-card="${id}"]`), b = before[id];
+      if(!el || !b) return;
+      const a = el.getBoundingClientRect();
+      const dx = b.left - a.left, dy = b.top - a.top;
+      if(Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+      el.style.transition = "none";
+      el.style.transform = `translate(${dx}px, ${dy}px)`;
+      requestAnimationFrame(() => {
+        el.style.transition = "transform .28s cubic-bezier(.3,.9,.35,1.05)";
+        el.style.transform = "";
+        setTimeout(() => { el.style.transition = ""; }, 320);
+      });
+    });
+  });
+}
+
+/* ================================================================
+   Seat everyone / mix up
+================================================================ */
+function scoreSeating(cls, seating, adj){
+  let cost = 0;
+  const seatOf = {}; for(const k in seating) seatOf[seating[k]] = k;
+  for(const r of cls.pairRules){
+    const sa = seatOf[r.studentA], sb = seatOf[r.studentB];
+    if(!sa || !sb) continue;
+    if(r.type === "separate"){
+      if(adj.sameTable(sa,sb)) cost += 100;
+      else if(adj.adjacent(sa,sb)) cost += 80;
+    } else {
+      if(adj.sameTable(sa,sb)) cost -= 40; else cost += 25;
+    }
+  }
+  if(S.tagRules.length){
+    const seated = Object.entries(seating).map(([sid,stid]) => ({ sid, st:studentById(cls,stid) })).filter(e => e.st);
+    for(const tr of S.tagRules){
+      for(let i=0;i<seated.length;i++) for(let j=i+1;j<seated.length;j++){
+        const A = seated[i], B = seated[j];
+        const hit = (A.st.tagIds.includes(tr.tagA) && B.st.tagIds.includes(tr.tagB)) ||
+                    (A.st.tagIds.includes(tr.tagB) && B.st.tagIds.includes(tr.tagA));
+        if(!hit) continue;
+        const near = tr.scope === "sameTable" ? adj.sameTable(A.sid,B.sid) : adj.adjacent(A.sid,B.sid);
+        if(tr.type === "avoid" && near) cost += 15;
+        if(tr.type === "prefer" && near) cost -= 8;
+      }
+    }
+  }
+  return cost;
+}
+function autoSeat(mode, tableId){
+  const cls = curClass(); if(!cls) return;
+  const room = roomById(cls.roomId); if(!room) return;
+  const adj = adjacency(room);
+  const every = adj.seats.map(e => e.seat.id);
+  let targets, pool, label;
+
+  if(mode === "fill"){
+    targets = every.filter(s => !cls.seating[s]);
+    const seatedIds = new Set(Object.values(cls.seating));
+    pool = liveStudents(cls).filter(s => !seatedIds.has(s.id)).map(s => s.id);
+    label = "Seat everyone";
+    if(!pool.length){ toast("Everyone already has a seat."); return; }
+    if(!targets.length){ toast("There are no empty seats. Add seats in Edit this room.", { ms:5000 }); return; }
+  } else if(mode === "table"){
+    targets = every.filter(s => adj.byId[s].obj.id === tableId);
+    pool = targets.map(s => cls.seating[s]).filter(Boolean);
+    label = "Mix up one table";
+    if(pool.length < 2){ toast("Not enough people at that table to mix up."); return; }
+  } else {
+    targets = every.slice();
+    pool = liveStudents(cls).map(s => s.id);
+    label = "Mix everyone up";
+    if(!pool.length){ toast("Add some students first."); return; }
+  }
+
+  autoSave(cls, mode === "fill" ? "Before seating everyone" : "Before mixing up");
+
+  const fixed = {};
+  for(const k in cls.seating) if(!targets.includes(k)) fixed[k] = cls.seating[k];
+
+  let best = null, bestCost = Infinity;
+  for(let it=0; it<350; it++){
+    const seats = shuffleArr(targets.slice()), kids = shuffleArr(pool.slice());
+    const trial = Object.assign({}, fixed);
+    const n = Math.min(seats.length, kids.length);
+    for(let i=0;i<n;i++) trial[seats[i]] = kids[i];
+    const cost = scoreSeating(cls, trial, adj);
+    if(cost < bestCost){ bestCost = cost; best = trial; }
+  }
+  withFlip(pool.slice(), () => mutate(label, () => { cls.seating = best; }));
+
+  const leftOut = pool.length - Math.min(targets.length, pool.length);
+  const w = computeWarnings(cls);
+  const unmet = w.list.filter(x => /keep them apart/.test(x.msg));
+  if(leftOut > 0){
+    toast(`${plural(leftOut,"student")} couldn't fit — there aren't enough seats. Add seats in Edit this room.`, { ms:7000, undo:true });
+  } else if(unmet.length){
+    toast(`Seated everyone, but ${plural(unmet.length,"thing")} still needs a look. ` + unmet[0].msg, { ms:7000, undo:true });
+  } else {
+    toast(mode === "fill" ? "Everyone has a seat." : "Mixed up.", { ms:3000, undo:true });
+  }
+}
+
+/* ================================================================
+   Saved charts, backup file
+================================================================ */
+function autoSave(cls, name){
+  cls.saved.unshift({ id:uid(), name, timestamp:Date.now(), auto:true, seatingSnapshot:deep(cls.seating) });
+  const autos = cls.saved.filter(v => v.auto);
+  if(autos.length > 8){
+    const drop = new Set(autos.slice(8).map(v => v.id));
+    cls.saved = cls.saved.filter(v => !drop.has(v.id));
+  }
+}
+function saveChart(name){
+  const cls = curClass(); if(!cls) return;
+  const n = name || ("Chart from " + new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"}));
+  mutate("Save this chart", () => {
+    cls.saved.unshift({ id:uid(), name:n, timestamp:Date.now(), auto:false, seatingSnapshot:deep(cls.seating) });
+  });
+  toast(`Saved as “${n}”.`, { ms:2600 });
+}
+function restoreChart(vid){
+  const cls = curClass(); if(!cls) return;
+  const v = cls.saved.find(x => x.id === vid); if(!v) return;
+  mutate("Go back to a saved chart", () => { cls.seating = deep(v.seatingSnapshot); cleanSeating(cls); });
+  closeModal();
+  toast(`Back to “${v.name}”.`, { ms:4000, undo:true });
+}
+function saveBackup(){
+  const d = new Date(), pad = n => String(n).padStart(2,"0");
+  const fname = `seating-charts-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
+  const blob = new Blob([JSON.stringify(S, null, 1)], { type:"application/octet-stream" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = fname;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast(`Saved ${fname} to your downloads.`, { ms:4200 });
+}
+function restoreBackupPick(){ $("restoreFile").value = ""; $("restoreFile").click(); }
+function handleRestoreFile(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    let data = null;
+    try{ data = JSON.parse(reader.result); }catch(e){}
+    if(!data || !Array.isArray(data.classes)){
+      openTell("That file isn't a backup from this app, so nothing was changed. Look for a file named seating-charts-….json.");
+      return;
+    }
+    const nc = data.classes.filter(c => !c.hidden && !c.archived).length;
+    openConfirm(`Open this backup?`,
+      `It replaces everything on this computer with what's in the file — ${plural(nc,"class","classes")}. You can undo right afterward if it isn't what you expected.`,
+      "Open backup", () => {
+        mutate("Open a backup file", () => { S = migrate(data); });
+        U.view = "home"; U.classId = null; healRefs(); render();
+        toast("Backup opened.", { ms:3000, undo:true });
+      });
+  };
+  reader.readAsText(file);
+}
+
+/* ================================================================
+   Toasts, modals, menus
+================================================================ */
+function toast(msg, opts){
+  opts = opts || {};
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.innerHTML = `<span class="grow">${esc(msg)}</span>` +
+    (opts.undo ? `<button data-act="undo">Undo</button>` : "") +
+    `<button class="plain" data-act="close">✕</button>`;
+  t.querySelector('[data-act="close"]').onclick = () => t.remove();
+  const ub = t.querySelector('[data-act="undo"]');
+  if(ub) ub.onclick = () => { t.remove(); undo(); };
+  $("toasts").appendChild(t);
+  const ms = opts.ms || 4500;
+  if(ms !== 0) setTimeout(() => t.remove(), ms);
+  while($("toasts").children.length > 2) $("toasts").firstChild.remove();
+}
+function openModal(html, wide){
+  $("modalWrap").innerHTML = `<div class="modal${wide?" wide":""}" role="dialog" aria-modal="true">${html}</div>`;
+  show("modalWrap");
+}
+function closeModal(){ hide("modalWrap"); $("modalWrap").innerHTML = ""; }
+$("modalWrap").addEventListener("pointerdown", e => { if(e.target === $("modalWrap")) closeModal(); });
+
+let confirmCb = null;
+function openConfirm(title, body, okLabel, onOk, danger){
+  confirmCb = onOk;
+  openModal(`
+    <div class="mhead"><h2>${esc(title)}</h2></div>
+    <div class="mbody"><p>${esc(body)}</p></div>
+    <div class="mfoot">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn ${danger?"danger":"primary"}" id="confirmOk">${esc(okLabel)}</button>
+    </div>`);
+  $("confirmOk").addEventListener("click", () => {
+    closeModal();
+    if(confirmCb){ const f = confirmCb; confirmCb = null; f(); }
+  });
+}
+function openTell(body, title){
+  openModal(`
+    <div class="mhead"><h2>${esc(title || "Just so you know")}</h2></div>
+    <div class="mbody"><p>${esc(body)}</p></div>
+    <div class="mfoot"><button class="btn primary" onclick="closeModal()">OK</button></div>`);
+}
+function closeMenus(){ document.querySelectorAll(".menu").forEach(m => m.classList.add("hidden")); }
+function toggleMenu(id){ const m = $(id), was = m.classList.contains("hidden"); closeMenus(); if(was) m.classList.remove("hidden"); }
+function hideCtx(){ hide("ctxMenu"); }
+document.addEventListener("pointerdown", e => {
+  if(!e.target.closest(".menu") && !e.target.closest(".anchor")) closeMenus();
+  if(!e.target.closest("#ctxMenu")) hideCtx();
+});
+
+/* ================================================================
+   Shell
+================================================================ */
+function render(){
+  const focused = document.activeElement;
+  const fid = focused && focused.id ? focused.id : null;
+  const fval = fid && "value" in focused ? focused.value : null;
+  const fsel = fid && focused.selectionStart != null ? focused.selectionStart : null;
+
+  ["homeView","classView","editorView"].forEach(hide);
+  $("undoBtn").disabled = !undoStack.length;
+  $("redoBtn").disabled = !redoStack.length;
+
+  if(U.view === "class" && curClass()){
+    show("classView"); $("backBtn").classList.remove("hidden"); renderClassView();
+  } else if(U.view === "editor" && roomById(U.roomId)){
+    show("editorView"); $("backBtn").classList.remove("hidden"); renderEditor();
+  } else {
+    U.view = "home"; show("homeView"); $("backBtn").classList.add("hidden"); renderHome();
+  }
+  setSaveState();
+
+  if(fid){
+    const el = $(fid);
+    if(el){ el.focus();
+      if(fval != null && "value" in el && el.value !== fval) el.value = fval;
+      try{ if(fsel != null && el.setSelectionRange) el.setSelectionRange(fsel, fsel); }catch(e){}
+    }
+  }
+}
+
+/* ================================================================
+   Home
+================================================================ */
+function classColor(id){
+  const c = ["#3E6FA3","#4E8F5F","#C08D22","#C97B3D","#B85450","#7D6BA0"];
+  let h = 0; for(let i=0;i<id.length;i++) h = (h*31 + id.charCodeAt(i)) | 0;
+  return c[Math.abs(h) % c.length];
+}
+function renderHome(){
+  const live = S.classes.filter(c => !c.hidden);
+  const hidden = S.classes.filter(c => c.hidden);
+
+  const card = c => {
+    const room = roomById(c.roomId);
+    const n = liveStudents(c).length;
+    const seats = seatTotal(room);
+    const short = n > seats ? `<span class="short">${n - seats} more ${n-seats===1?"student":"students"} than seats</span>` : "";
+    const bits = [plural(n, "student"), room ? room.name : "no room yet"].filter(Boolean).join(" · ");
+    return `<div class="classcard" data-open-class="${c.id}" tabindex="0" role="button">
+      <span class="stripe" style="background:${classColor(c.id)}"></span>
+      <div class="grow">
+        <div class="name">${esc(c.name)}${c.sample ? ' <span class="autoTag">example</span>' : ""}</div>
+        <div class="sub">${bits}${short ? " · " + short : ""}</div>
+      </div>
+      <div class="anchor">
+        <button class="btn quiet icon" data-class-menu="${c.id}" title="More for this class" aria-label="More for ${esc(c.name)}">⋯</button>
+        <div class="menu hidden" id="cm_${c.id}">
+          <button data-act="copy" data-id="${c.id}">Make a copy (same students, empty chart)</button>
+          <button data-act="hide" data-id="${c.id}">${c.hidden ? "Show this class again" : "Hide this class"}</button>
+          <button class="danger" data-act="del" data-id="${c.id}">Delete this class…</button>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  const roomLine = r => {
+    const used = S.classes.filter(c => !c.hidden && c.roomId === r.id).length;
+    const tables = r.objects.filter(o => o.kind === "table").length;
+    return `<div class="roomline">
+      <div class="grow"><div class="rn">${esc(r.name)}</div>
+        <div class="rs">${plural(tables,"table")} · ${plural(seatTotal(r),"seat")} · used by ${plural(used,"class","classes")}</div></div>
+      <button class="btn small" data-edit-room="${r.id}">Edit</button>
+      <div class="anchor">
+        <button class="btn small quiet icon" data-room-menu="${r.id}" aria-label="More for ${esc(r.name)}">⋯</button>
+        <div class="menu hidden" id="rm_${r.id}">
+          <button data-ract="copy" data-id="${r.id}">Make a copy</button>
+          <button class="danger" data-ract="del" data-id="${r.id}">Delete this room…</button>
+        </div>
+      </div>
+    </div>`;
+  };
+
+  $("homeWrap").innerHTML = `
+    ${S.showWelcome ? `<div class="welcome">
+      <h2>Everything lives on this computer</h2>
+      <p>No account, no sign-in, nothing sent anywhere. Your classes are saved in this browser as you work. There's an example class below to poke at — nothing you do to it matters.</p>
+      <div class="row">
+        <button class="btn primary" onclick="dismissWelcome()">Got it</button>
+        <button class="btn" onclick="openHelp()">How to use this</button>
+      </div>
+    </div>` : ""}
+
+    <div class="sectionHead"><h2>Your classes</h2><button class="btn primary" onclick="newClass()">+ New class</button></div>
+    <div class="cardlist">${live.length ? live.map(card).join("") :
+      `<div class="emptyCard"><b>No classes yet</b>Make a class, type in your students, and start seating them.</div>`}</div>
+
+    ${hidden.length ? `<div class="sectionHead"><h2 class="muted" style="font-size:15px">Hidden classes</h2></div>
+      <div class="cardlist">${hidden.map(card).join("")}</div>` : ""}
+
+    ${!S.classes.some(c => c.sample && !c.hidden) ? `<div style="margin-top:16px;text-align:center">
+      <button class="btn small quiet" onclick="addSampleClass()">Show me the example class</button></div>` : ""}
+
+    <div class="sectionHead"><h2>Your rooms</h2><button class="btn" onclick="newRoom()">+ New room</button></div>
+    ${S.rooms.map(roomLine).join("") || `<div class="emptyCard"><b>No rooms yet</b>A room is where your tables and chairs are. Make one and arrange it once.</div>`}
+    <p class="foothelp">A room is the furniture: tables, seats, the sink, the rug. Most teachers only need one — every class can use the same room, so you arrange it once and all your charts follow.</p>
+  `;
+
+  const wrap = $("homeWrap");
+  wrap.querySelectorAll("[data-open-class]").forEach(el => {
+    const go = () => { openClass(el.dataset.openClass); };
+    el.addEventListener("click", e => { if(e.target.closest(".anchor")) return; go(); });
+    el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+  });
+  wrap.querySelectorAll("[data-class-menu]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); toggleMenu("cm_" + b.dataset.classMenu); }));
+  wrap.querySelectorAll("[data-room-menu]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); toggleMenu("rm_" + b.dataset.roomMenu); }));
+  wrap.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation(); closeMenus();
+    const id = b.dataset.id;
+    if(b.dataset.act === "copy") copyClass(id);
+    if(b.dataset.act === "hide") toggleHideClass(id);
+    if(b.dataset.act === "del") deleteClass(id);
+  }));
+  wrap.querySelectorAll("[data-ract]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation(); closeMenus();
+    if(b.dataset.ract === "copy") copyRoom(b.dataset.id);
+    if(b.dataset.ract === "del") deleteRoom(b.dataset.id);
+  }));
+  wrap.querySelectorAll("[data-edit-room]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    U.roomId = b.dataset.editRoom; U.returnTo = "home"; U.view = "editor"; U.selObj = null; render();
+  }));
+}
+function dismissWelcome(){ S.showWelcome = false; persist(); render(); }
+function openClass(id){
+  U.classId = id; U.view = "class"; U.multi = new Set(); U.pick = null; U.panelOpen = false; render();
+}
+function newClass(){
+  const room = S.rooms[0];
+  let made = null;
+  mutate("Add a class", () => {
+    made = { id:uid(), name:"New class", roomId: room ? room.id : null, notes:"",
+      students:[], seating:{}, pairRules:[], saved:[], hidden:false };
+    S.classes.push(made);
+  });
+  U.classId = made.id; U.view = "class"; render();
+  setTimeout(() => { const el = $("className"); if(el){ el.focus(); el.select(); } }, 40);
+}
+function copyClass(id){
+  const c = S.classes.find(x => x.id === id); if(!c) return;
+  mutate("Make a copy of a class", () => {
+    const copy = deep(c);
+    copy.id = uid(); copy.name = c.name + " (copy)"; copy.sample = false;
+    copy.seating = {}; copy.saved = [];
+    const map = {};
+    copy.students.forEach(s => { const n = uid(); map[s.id] = n; s.id = n; });
+    copy.pairRules = copy.pairRules.map(r => ({ ...r, id:uid(), studentA:map[r.studentA], studentB:map[r.studentB] }))
+      .filter(r => r.studentA && r.studentB);
+    S.classes.push(copy);
+  });
+  toast("Copied — same students, empty chart.", { ms:3400, undo:true });
+}
+function toggleHideClass(id){
+  const c = S.classes.find(x => x.id === id); if(!c) return;
+  mutate(c.hidden ? "Show a class again" : "Hide a class", () => { c.hidden = !c.hidden; });
+  if(c.hidden) toast(`“${c.name}” is hidden, not deleted. It's down at the bottom of this page.`, { ms:4500, undo:true });
+}
+function deleteClass(id){
+  const cls = S.classes.find(c => c.id === id); if(!cls) return;
+  const n = cls.students.length;
+  openConfirm(`Delete “${cls.name}”?`,
+    `Its ${plural(n,"student")}, chart and saved charts go too. Undo will bring it back until you close this tab. If you only want it out of the way, hide it instead.`,
+    "Delete", () => {
+      mutate("Delete a class", () => { S.classes = S.classes.filter(c => c.id !== id); });
+      toast("Deleted.", { ms:6000, undo:true });
+    }, true);
+}
+function newRoom(){
+  let made = null;
+  mutate("Add a room", () => { made = { id:uid(), name:"New room", objects:[] }; S.rooms.push(made); });
+  U.roomId = made.id; U.returnTo = "home"; U.view = "editor"; render();
+}
+function copyRoom(id){
+  const r = roomById(id); if(!r) return;
+  mutate("Make a copy of a room", () => {
+    const copy = deep(r);
+    copy.id = uid(); copy.name = r.name + " (copy)";
+    copy.objects.forEach(o => { o.id = uid(); o.seats.forEach(s => s.id = uid()); });
+    S.rooms.push(copy);
+  });
+  toast("Copied. Rearrange the copy, then switch classes over when it's ready.", { ms:5000, undo:true });
+}
+function deleteRoom(id){
+  const room = roomById(id); if(!room) return;
+  const users = S.classes.filter(c => c.roomId === id);
+  const only = S.rooms.length === 1;
+  const fallback = only ? null : S.rooms.find(r => r.id !== id);
+  const body = users.length
+    ? `${plural(users.length,"class","classes")} use${users.length===1?"s":""} it. Those classes move to ${only ? "a fresh empty room" : `“${fallback.name}”`}, and everyone goes back to the not-seated row. No students or notes are lost.`
+    : `No class is using it, so nothing else changes.`;
+  openConfirm(`Delete the room “${room.name}”?`, body, "Delete room", () => {
+    users.forEach(c => autoSave(c, "Before the room was deleted"));
+    mutate("Delete a room", () => {
+      let target = fallback;
+      if(only){ target = { id:uid(), name:"New room", objects:[] }; S.rooms.push(target); }
+      S.rooms = S.rooms.filter(r => r.id !== id);
+      users.forEach(c => { c.roomId = target.id; c.seating = {}; });
+    });
+    toast("Room deleted.", { ms:6000, undo:true });
+  }, true);
+}
+function addSampleClass(){
+  const existing = S.classes.find(c => c.sample && !c.hidden);
+  if(existing){ openClass(existing.id); toast("Here it is — the example class was already in your list."); return; }
+  mutate("Add the example class", () => {
+    const cls = makeSampleClass(S.rooms[0]);
+    S.classes.unshift(cls);
+    U.classId = cls.id; U.view = "class";
+  });
+}
+function eraseEverything(){
+  openConfirm("Delete everything?",
+    "Every class, room, student, note and setting saved on this computer goes away, and the example class comes back like a fresh install. This one cannot be undone. Backup files you've already downloaded are not touched.",
+    "Delete everything", () => {
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      undoStack = []; redoStack = [];
+      S = seedState(); persist();
+      Object.assign(U, { view:"home", classId:null, roomId:null, pick:null, pairing:null,
+        multi:new Set(), search:"", showHidden:false, pasteOpen:false, panelOpen:false, selObj:null, selSeat:null });
+      render();
+      toast("Clean slate.", { ms:4000 });
+    }, true);
+}
+
+/* ================================================================
+   Names on cards
+================================================================ */
+function sharesFirstName(cls, st){
+  const f = nameParts(st.name).first.toLowerCase();
+  if(!f) return false;
+  return cls.students.filter(x => !x.hidden && nameParts(x.name).first.toLowerCase() === f).length > 1;
+}
+function cardName(cls, st){
+  const { first, rest } = nameParts(st.name);
+  const mode = S.nameMode || "firstLast";
+  if(mode === "initials") return { n1: initialsOf(st.name) || first, n2: "" };
+  if(mode === "full")     return { n1: first, n2: rest };
+  if(mode === "first")    return { n1: first, n2: sharesFirstName(cls, st) && rest ? rest[0] + "." : "" };
+  return { n1: first, n2: rest ? rest[0] + "." : "" };   // firstLast (default)
+}
+/* A name is one word, so it can't wrap — it has to be sized to fit.
+   Measure it for real instead of guessing from character count. */
+const FONT_STACK = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+let _measureCtx = null;
+function textWidth(text, weight, size){
+  if(!_measureCtx) _measureCtx = document.createElement("canvas").getContext("2d");
+  _measureCtx.font = `${weight} ${size}px ${FONT_STACK}`;
+  return _measureCtx.measureText(text).width;
+}
+function fitSize(text, weight, boxW, min, max){
+  if(!text) return max;
+  const at100 = textWidth(text, weight, 100);
+  if(at100 <= 0) return max;
+  return clamp(Math.floor((boxW / at100) * 100 * 10) / 10, min, max);
+}
+/* first pass guess so cards don't flash; fitCards() then measures against the real box */
+function nameSize(n1){ return fitSize(n1, 700, SEAT - 9, 8, 16); }
+/* after the chart is in the DOM, size every name to the chair it actually landed in */
+function fitCards(root){
+  (root || document).querySelectorAll(".scard").forEach(card => {
+    const boxW = card.clientWidth - 7;
+    if(boxW <= 0) return;
+    const n1 = card.querySelector(".n1"), n2 = card.querySelector(".n2");
+    const bench = !!card.closest("#benchDrop, #ghost");
+    const max = bench ? 14 : 16.5;
+    const s1 = fitSize(n1.textContent, 700, boxW, 7.5, max);
+    n1.style.fontSize = s1 + "px";
+    if(n2) n2.style.fontSize = Math.max(7, Math.min(s1 * 0.72, fitSize(n2.textContent, 560, boxW, 7, 12))) + "px";
+  });
+}
+function cardHTML(cls, st, opts){
+  opts = opts || {};
+  const { n1, n2 } = cardName(cls, st);
+  const tags = st.tagIds.map(t => tagById(t)).filter(Boolean);
+  const fs = nameSize(n1);
+  return `<div class="scard${U.pick === st.id ? " selected" : ""}" data-student-card="${st.id}"
+      ${opts.accent ? `style="border-bottom:3.5px solid ${opts.accent}"` : ""}
+      title="${esc(st.name)}${st.notes ? " — " + esc(st.notes) : ""}">
+    <span class="n1" style="font-size:${fs}px">${esc(n1)}</span>
+    ${n2 ? `<span class="n2" style="font-size:${Math.max(8, fs*0.72).toFixed(1)}px">${esc(n2)}</span>` : ""}
+    ${st.notes ? `<span class="notedot">✎</span>` : ""}
+    ${tags.length ? `<span class="tagstrip">${tags.slice(0,4).map(t => `<i style="background:${t.color}"></i>`).join("")}</span>` : ""}
+  </div>`;
+}
+
+/* ================================================================
+   Class view
+================================================================ */
+let curWarnings = { bySeat:{}, list:[] };
+
+function renderClassView(){
+  const cls = curClass();
+  cleanSeating(cls);
+  curWarnings = computeWarnings(cls);
+  renderClassTools(cls);
+  renderChart(cls);
+  renderBench(cls);
+  renderCoach(cls);
+  renderNotes(cls);
+  renderRoster(cls);
+  renderPickBar(cls);
+  renderPairBar(cls);
+  $("rosterScrim").classList.toggle("hidden", !U.panelOpen || window.innerWidth > 860);
+  $("roster").classList.toggle("open", U.panelOpen);
+}
+
+function renderClassTools(cls){
+  const room = roomById(cls.roomId);
+  const n = liveStudents(cls).length, seats = seatTotal(room);
+  const w = curWarnings.list.length;
+  const short = n > seats;
+  $("classTools").innerHTML = `
+    <input id="className" class="inlineName" value="${esc(cls.name)}" aria-label="Class name"
+      title="Click to rename this class">
+    <span id="seatCount" class="${short?"short":""}" title="${short?"Add seats in Edit this room":""}">${
+      short ? `${plural(n,"student")}, only ${plural(seats,"seat")}` : `${plural(n,"student")} · ${plural(seats,"seat")}`}</span>
+    ${S.rooms.length > 1 ? `<select id="classRoom" style="padding:7px 9px" title="Which room this class meets in">
+      ${S.rooms.map(r => `<option value="${r.id}" ${r.id===cls.roomId?"selected":""}>${esc(r.name)}</option>`).join("")}
+    </select>` : ""}
+    <div class="spacer"></div>
+    <div class="toolActions">
+    ${w ? `<button class="btn warnpill" id="warnBtn" title="Click to look at each one">⚠ ${plural(w,"thing")} to check</button>` : ""}
+    <div class="anchor">
+      <button class="btn" id="seatBtn">Seat everyone ▾</button>
+      <div class="menu hidden" id="seatMenu">
+        <button onclick="closeMenus(); autoSeat('fill')">Seat everyone who's left over</button>
+        <button onclick="closeMenus(); autoSeat('all')">Mix everyone up from scratch</button>
+        <div class="mnote">Both keep your “keep apart” notes in mind. Hover one table and press ↻ to mix up just that table.</div>
+      </div>
+    </div>
+    <button class="btn" onclick="openSavedCharts()">Saved charts</button>
+    <button class="btn" id="panelToggle" onclick="toggleRosterPanel()">Students</button>
+    <button class="btn primary" onclick="openPrint()">Print…</button>
+    </div>
+  `;
+  $("className").addEventListener("change", e => {
+    const v = e.target.value.trim() || "Untitled class";
+    if(v !== cls.name) mutate("Rename a class", () => { cls.name = v; });
+  });
+  const rs = $("classRoom");
+  if(rs) rs.addEventListener("change", e => {
+    const nr = e.target.value; if(nr === cls.roomId) return;
+    autoSave(cls, "Before switching rooms");
+    mutate("Switch rooms", () => { cls.roomId = nr; cleanSeating(cls); });
+    toast("Switched rooms — everyone is back in the not-seated row.", { ms:5000, undo:true });
+  });
+  $("seatBtn").addEventListener("click", () => toggleMenu("seatMenu"));
+  const wb = $("warnBtn"); if(wb) wb.addEventListener("click", stepWarnings);
+}
+function toggleRosterPanel(){ U.panelOpen = !U.panelOpen; render(); }
+function closeRosterPanel(){ U.panelOpen = false; render(); }
+function openEditorFromClass(){
+  const cls = curClass();
+  U.roomId = cls.roomId; U.returnTo = "class"; U.view = "editor"; U.selObj = null; render();
+}
+function stepWarnings(){
+  const list = curWarnings.list;
+  if(!list.length){ toast("Nothing to check right now."); return; }
+  U.warnIdx = U.warnIdx % list.length;
+  const w = list[U.warnIdx];
+  toast(`(${U.warnIdx+1} of ${list.length}) ` + w.msg, { ms:6000 });
+  w.seatIds.forEach(sid => {
+    const el = document.querySelector(`[data-seat-id="${sid}"]`);
+    if(el){
+      el.scrollIntoView({ block:"nearest", inline:"nearest", behavior:"smooth" });
+      el.style.transition = "box-shadow .15s";
+      el.style.boxShadow = "0 0 0 6px rgba(223,165,60,.7)";
+      setTimeout(() => { el.style.boxShadow = ""; }, 1400);
+    }
+  });
+  U.warnIdx++;
+}
+
+let lastScale = 1;
+function fitStage(scrollerId, boxId, stageId, box, maxScale, minScale){
+  const sc = $(scrollerId);
+  const availW = Math.max(sc.clientWidth - 34, 260);
+  const availH = Math.max(sc.clientHeight - 34, 220);
+  /* below minScale the names stop being readable, so let the chart overflow and pan instead */
+  const scale = clamp(Math.min(availW / box.w, availH / box.h), minScale || 0.25, maxScale);
+  $(boxId).style.width  = (box.w * scale) + "px";
+  $(boxId).style.height = (box.h * scale) + "px";
+  const st = $(stageId);
+  st.style.transform = `scale(${scale}) translate(${-box.x}px, ${-box.y}px)`;
+  st.style.width = LW + "px"; st.style.height = LH + "px";
+  lastScale = scale;
+  return scale;
+}
+
+function renderChart(cls){
+  const room = roomById(cls.roomId);
+  const stage = $("stage");
+  if(!room){
+    $("stageBox").style.width = "auto"; $("stageBox").style.height = "auto";
+    stage.style.transform = ""; stage.style.position = "static";
+    stage.innerHTML = `<div style="padding:40px;color:var(--ink-soft);text-align:center">This class doesn't have a room yet.<br><button class="btn" style="margin-top:12px" onclick="newRoom()">Make a room</button></div>`;
+    return;
+  }
+  stage.style.position = "absolute";
+  const narrow = $("canvasScroller").clientWidth < 700;
+  fitStage("canvasScroller", "stageBox", "stage", contentBox(room), 2.1, narrow ? 0.85 : 0.45);
+
+  let html = "";
+  room.objects.forEach(o => {
+    const style = `left:${o.x}px; top:${o.y}px; width:${o.w}px; height:${o.h}px; transform:rotate(${o.rotation||0}deg);`;
+    if(o.kind === "prop"){
+      html += `<div class="robj prop ${o.shape==="ellipse"?"ellipse":""}" data-table-id="${o.id}" style="${style}">
+        <span class="rlabel">${esc(o.label)}</span></div>`;
+    }else{
+      const filled = o.seats.filter(s => cls.seating[s.id]).length;
+      html += `<div class="robj ${o.shape==="ellipse"?"ellipse":""}" data-table-id="${o.id}"
+          style="${style} background:${o.color}1C; border:2px solid ${o.color};">
+        <span class="rlabel" style="color:${o.color}">${esc(o.label)}</span>
+        ${filled >= 2 ? `<button class="btn small quiet tshuffle" data-shuffle-table="${o.id}" title="Mix up just this table"
+          style="position:absolute; top:-15px; right:-11px; background:#fff; border:1.5px solid ${o.color}; color:${o.color};
+          min-height:27px; padding:1px 8px; border-radius:9px; transform:rotate(${-(o.rotation||0)}deg);">↻</button>` : ""}
+      </div>`;
+    }
+  });
+  allSeats(room).forEach(({ seat, obj, gx, gy }) => {
+    const stId = cls.seating[seat.id];
+    const st = stId ? studentById(cls, stId) : null;
+    const warns = curWarnings.bySeat[seat.id];
+    html += `<div class="seat ${st?"":"empty"} ${warns?"warnseat":""}" data-seat-id="${seat.id}"
+        style="left:${gx}px; top:${gy}px; ${st?"":`border-color:${obj.color}80; background:${obj.color}0C;`}"
+        title="${esc(obj.label)} ${esc(seat.label)}${warns ? " — " + esc(warns.join(" ")) : ""}">
+      ${st ? cardHTML(cls, st, { accent: obj.color }) : ""}
+      ${warns ? `<span class="warnbadge">!</span>` : ""}
+    </div>`;
+  });
+  stage.innerHTML = html;
+  fitCards(stage);
+  stage.querySelectorAll("[data-shuffle-table]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation(); autoSeat("table", b.dataset.shuffleTable);
+  }));
+  stage.querySelectorAll("[data-table-id]").forEach(el => el.addEventListener("dblclick", e => {
+    if(e.target.closest(".scard") || e.target.closest("[data-seat-id]")) return;
+    U.roomId = curClass().roomId; U.returnTo = "class"; U.view = "editor";
+    U.selObj = el.dataset.tableId; U.selSeat = null; render();
+  }));
+  applyGlow(cls, U.pick);
+}
+
+function renderBench(cls){
+  const seated = new Set(Object.values(cls.seating));
+  const out = liveStudents(cls).filter(s => !seated.has(s.id));
+  const bar = $("benchBar");
+  if(!out.length){
+    if(!cls.students.length){ bar.classList.add("hidden"); return; }
+    bar.classList.remove("hidden");
+    bar.innerHTML = `<div class="allseated">✓ Everyone has a seat. <span class="muted">Drag a name down here to take someone out of their seat.</span></div>`;
+    return;
+  }
+  bar.classList.remove("hidden");
+  bar.innerHTML = `
+    <div class="bhead">${plural(out.length,"student")} still ${out.length===1?"needs":"need"} a seat
+      <span class="cta">Drag them onto a seat, or press “Seat everyone”.</span></div>
+    <div id="benchDrop">${out.map(st => `<div class="benchseat">${cardHTML(cls, st)}</div>`).join("")}</div>`;
+  fitCards(bar);
+}
+
+function renderCoach(cls){
+  const c = $("coach");
+  if(cls.students.length){ c.classList.add("hidden"); c.innerHTML = ""; return; }
+  c.classList.remove("hidden");
+  c.innerHTML = `<div class="box">
+    <h3>Let's fill this room</h3>
+    <ol>
+      <li><b>Add your students.</b> ${window.innerWidth <= 860 ? `Press <b>Students</b> up top, then` : "In the list on the right,"} type a name and press Enter — or paste your whole roster at once.</li>
+      <li><b>Put them in seats.</b> Drag a name onto a chair, or press <b>Seat everyone</b> and let the app do it.</li>
+      <li><b>Print it.</b> One landscape page, same as your paper template.</li>
+    </ol>
+    <p class="after">Nothing here is permanent. Every single thing can be undone.</p>
+  </div>`;
+}
+
+function renderNotes(cls){
+  const head = $("notesHead"), area = $("classNotesArea");
+  const has = (cls.notes || "").trim().length;
+  head.innerHTML = `<span>${U.notesOpen ? "▾" : "▸"}</span> Notes for this class ${has && !U.notesOpen ? `<span class="muted" style="font-weight:400">— ${esc(cls.notes.trim().slice(0,60))}${cls.notes.trim().length>60?"…":""}</span>` : ""}`;
+  area.classList.toggle("hidden", !U.notesOpen);
+  if(!head.dataset.wired){
+    head.dataset.wired = "1";
+    head.addEventListener("click", () => { U.notesOpen = !U.notesOpen; render(); if(U.notesOpen) setTimeout(()=>$("classNotesArea").focus(),30); });
+  }
+  if(document.activeElement !== area) area.value = cls.notes || "";
+  if(!area.dataset.wired){
+    area.dataset.wired = "1";
+    let t = null;
+    area.addEventListener("input", () => {
+      clearTimeout(t);
+      t = setTimeout(() => { const c = curClass(); if(c){ c.notes = area.value; persist(); } }, 700);
+    });
+  }
+}
+
+function applyGlow(cls, studentId){
+  document.querySelectorAll(".scard.glow-red,.scard.glow-green").forEach(el => el.classList.remove("glow-red","glow-green"));
+  if(!studentId) return;
+  cls.pairRules.forEach(r => {
+    let other = null;
+    if(r.studentA === studentId) other = r.studentB;
+    if(r.studentB === studentId) other = r.studentA;
+    if(!other) return;
+    const el = document.querySelector(`#classView [data-student-card="${other}"]`);
+    if(el) el.classList.add(r.type === "separate" ? "glow-red" : "glow-green");
+  });
+}
+
+/* ---- pick / pair popovers ---- */
+function renderPickBar(cls){
+  if(!U.pick || U.pairing){ hide("pickBar"); return; }
+  const st = studentById(cls, U.pick);
+  if(!st){ U.pick = null; hide("pickBar"); return; }
+  const seated = !!seatOfStudent(cls, st.id);
+  $("pickBar").innerHTML = `
+    <div class="who"><span>${esc(st.name)}</span><button class="btn quiet icon small" onclick="clearPick()" aria-label="Done">✕</button></div>
+    <div class="hint">Now tap any chair to ${seated ? "move them there" : "sit them down"}. Tapping a chair that's taken swaps the two.</div>
+    <button class="btn small" onclick="beginPair('separate')">Keep apart from…</button>
+    <button class="btn small" onclick="beginPair('together')">Keep together with…</button>
+    ${seated ? `<button class="btn small" onclick="unseatStudent(U.pick); clearPick();">Take out of their seat</button>` : ""}
+    <button class="btn small" onclick="(function(){const id=U.pick; clearPick(); openStudent(id);})()">Name &amp; notes…</button>`;
+  show("pickBar");
+  positionPickBar();
+}
+function pickAnchor(){
+  if(!U.pick) return null;
+  return document.querySelector(`#stage [data-student-card="${U.pick}"]`)
+      || document.querySelector(`#benchDrop [data-student-card="${U.pick}"]`)
+      || document.querySelector(`#rosterList [data-roster-row="${U.pick}"]`);
+}
+function positionPickBar(){
+  const pop = $("pickBar");
+  if(pop.classList.contains("hidden")) return;
+  const a = pickAnchor();
+  const pw = pop.offsetWidth, ph = pop.offsetHeight, vw = innerWidth, vh = innerHeight;
+  if(!a){ pop.style.left = (vw/2 - pw/2) + "px"; pop.style.top = (vh - ph - 20) + "px"; return; }
+  const r = a.getBoundingClientRect();
+  let left = r.right + 10;
+  if(left + pw > vw - 8) left = r.left - pw - 10;
+  if(left < 8) left = clamp(vw/2 - pw/2, 8, vw - pw - 8);
+  pop.style.left = left + "px";
+  pop.style.top = clamp(r.top - 4, 8, vh - ph - 8) + "px";
+}
+document.addEventListener("scroll", () => { if(U.pick) positionPickBar(); }, true);
+function clearPick(){ U.pick = null; U.pairing = null; render(); }
+function beginPair(type){
+  const cls = curClass(), st = studentById(cls, U.pick);
+  if(!st) return;
+  U.pairing = { type, a: st.id };
+  render();
+}
+function renderPairBar(cls){
+  if(!U.pairing){ hide("pairBar"); return; }
+  const a = studentById(cls, U.pairing.a);
+  if(!a){ U.pairing = null; hide("pairBar"); return; }
+  $("pairBar").innerHTML = `<span>Tap the other student. Who should <b>${esc(a.name)}</b> ${U.pairing.type==="separate"?"stay away from":"sit with"}?</span>
+    <button onclick="U.pairing=null; render()">Cancel</button>`;
+  show("pairBar");
+}
+function finishPair(otherId){
+  const cls = curClass(), p = U.pairing;
+  U.pairing = null;
+  if(!p || otherId === p.a){ render(); return; }
+  const a = studentById(cls, p.a), b = studentById(cls, otherId);
+  if(!a || !b){ render(); return; }
+  const dup = cls.pairRules.find(r => r.type === p.type &&
+    ((r.studentA===a.id && r.studentB===b.id) || (r.studentA===b.id && r.studentB===a.id)));
+  if(dup){ toast(`${a.name} and ${b.name} already have that note.`, { ms:3000 }); render(); return; }
+  U.pick = null;
+  mutate(p.type === "separate" ? "Add a keep-apart note" : "Add a keep-together note", () => {
+    cls.pairRules = cls.pairRules.filter(r => !((r.studentA===a.id&&r.studentB===b.id)||(r.studentA===b.id&&r.studentB===a.id)));
+    cls.pairRules.push({ id:uid(), type:p.type, studentA:a.id, studentB:b.id });
+  });
+  toast(p.type === "separate" ? `Noted — keep ${a.name} and ${b.name} apart.` : `Noted — keep ${a.name} and ${b.name} together.`,
+    { ms:4000, undo:true });
+}
+function makePair(type, aId, bId){ U.pairing = { type, a:aId }; finishPair(bId); U.multi = new Set(); render(); }
+
+/* ================================================================
+   Students panel
+================================================================ */
+function renderRoster(cls){
+  const r = $("roster"), n = U.multi.size;
+  const hiddenCount = cls.students.filter(s => s.hidden).length;
+  r.innerHTML = `
+    <div class="rhead">
+      <div class="rtitle">
+        <h3>Students</h3><span class="ct">${liveStudents(cls).length}</span>
+        <span style="flex:1"></span>
+        <button class="btn small quiet" id="pasteToggle">${U.pasteOpen ? "Close" : "Paste a list"}</button>
+        <button class="btn small quiet icon" id="closePanel" aria-label="Close students" style="display:none">✕</button>
+      </div>
+      <input type="text" id="addStudentInput" placeholder="Type a name, press Enter" autocomplete="off" aria-label="Add a student">
+      <div id="pasteBox" class="${U.pasteOpen ? "" : "hidden"}">
+        <p class="ph">One name per line. Extra columns from a spreadsheet are ignored.</p>
+        <textarea id="pasteArea" placeholder="Ada Lovelace&#10;Bao Nguyen&#10;Carmen Diaz" aria-label="Paste a list of names"></textarea>
+        <button class="btn small" id="pasteAddBtn" style="margin-top:6px">Add these names</button>
+      </div>
+      ${cls.students.length > 8 ? `<input type="search" id="rosterSearch" placeholder="Find a student" value="${esc(U.search)}" aria-label="Find a student">` : ""}
+    </div>
+    <div id="selectBar" class="${n ? "" : "hidden"}"></div>
+    <div id="rosterList"></div>
+    <div id="rulesBlock"></div>
+    <div id="rosterFoot">
+      ${hiddenCount ? `<label class="checkrow" style="padding:0;font-size:13px"><input type="checkbox" id="showHidden" ${U.showHidden?"checked":""}> Show ${hiddenCount} hidden</label>` : ""}
+      <span style="flex:1"></span>
+      <button class="btn small quiet" onclick="openSeatingRules()">Labels &amp; rules</button>
+    </div>`;
+
+  $("addStudentInput").addEventListener("keydown", e => {
+    if(e.key === "Enter"){ const v = e.target.value.trim(); if(v) addStudents([v]); e.preventDefault(); }
+  });
+  $("addStudentInput").addEventListener("paste", e => {
+    const text = (e.clipboardData || window.clipboardData).getData("text");
+    if(text && /\n/.test(text.trim())){ e.preventDefault(); addStudents(text.split(/\r?\n/)); }
+  });
+  $("pasteToggle").addEventListener("click", () => {
+    U.pasteOpen = !U.pasteOpen; render();
+    if(U.pasteOpen) setTimeout(() => { const t = $("pasteArea"); if(t) t.focus(); }, 40);
+  });
+  $("pasteAddBtn").addEventListener("click", () => { addStudents($("pasteArea").value.split(/\r?\n/)); U.pasteOpen = false; });
+  const rs = $("rosterSearch");
+  if(rs) rs.addEventListener("input", e => { U.search = e.target.value; renderRosterList(cls); });
+  const sh = $("showHidden");
+  if(sh) sh.addEventListener("change", e => { U.showHidden = e.target.checked; render(); });
+  const cp = $("closePanel");
+  if(cp){ if(innerWidth <= 860) cp.style.display = "inline-flex"; cp.addEventListener("click", closeRosterPanel); }
+
+  renderSelectBar(cls);
+  renderRosterList(cls);
+  renderRulesBlock(cls);
+}
+function addStudents(lines){
+  const cls = curClass(); if(!cls) return;
+  const names = lines.map(l => l.split(/[\t,]/)[0].trim()).filter(Boolean);
+  if(!names.length) return;
+  const existing = new Set(cls.students.map(s => s.name.trim().toLowerCase()));
+  const dupes = names.filter(n => existing.has(n.trim().toLowerCase()));
+  mutate(names.length === 1 ? "Add a student" : `Add ${names.length} students`, () => {
+    names.forEach(n => cls.students.push({ id:uid(), name:n, notes:"", tagIds:[], hidden:false }));
+  });
+  const inp = $("addStudentInput");
+  if(inp){ inp.value = ""; inp.focus(); }
+  if(names.length > 1){
+    const room = roomById(cls.roomId);
+    const over = liveStudents(cls).length - seatTotal(room);
+    let msg = `Added ${plural(names.length,"student")}.`;
+    if(dupes.length) msg += ` ${plural(dupes.length,"name")} already on the list — kept both, in case you have two.`;
+    if(over > 0) msg += ` Heads up: that's ${plural(over,"student")} more than you have seats.`;
+    toast(msg, { ms: over > 0 ? 8000 : 3500, undo:true });
+  }
+}
+function renderRosterList(cls){
+  const list = $("rosterList");
+  const q = U.search.trim().toLowerCase();
+  const mode = S.rosterMode || "table";
+  const room = roomById(cls.roomId);
+  const byName = (a,b) => a.name.localeCompare(b.name);
+  const match = st => !q || st.name.toLowerCase().includes(q);
+
+  const seatOf = {};
+  if(room) room.objects.forEach(o => o.seats.forEach(seat => {
+    const sid = cls.seating[seat.id];
+    if(sid) seatOf[sid] = { obj:o, seat };
+  }));
+
+  const row = st => {
+    const tags = st.tagIds.map(t => tagById(t)).filter(Boolean);
+    const at = seatOf[st.id];
+    return `<div class="rrow ${st.hidden?"hidden-st":""} ${U.pick===st.id?"pickedrow":""}" data-roster-row="${st.id}"
+        title="Drag onto a chair — or click for options">
+      <input type="checkbox" class="rpick" data-roster-check="${st.id}" ${U.multi.has(st.id)?"checked":""} aria-label="Pick ${esc(st.name)}">
+      <span class="rname">${esc(st.name)}</span>
+      <span class="rmeta">
+        ${tags.slice(0,2).map(t => `<span class="tagchip" style="background:${t.color}">${esc(t.name)}</span>`).join("")}
+        ${st.notes ? `<span title="${esc(st.notes)}">✎</span>` : ""}
+        ${mode === "table"
+          ? (at ? "" : `<span class="unseatdot is" title="No seat yet"></span>`)
+          : `<span class="unseatdot ${at?"":"is"}" ${at?`style="background:${at.obj.color}"`:""} title="${at?esc(at.obj.label):"No seat yet"}"></span>`}
+      </span>
+    </div>`;
+  };
+  const head = (label, color, count) =>
+    `<div class="rgroup"><i style="background:${color}"></i>${esc(label)}<span class="gcount">${count}</span></div>`;
+  const wrap = (color, inner) => `<div class="rgwrap" style="border-left-color:${color}">${inner}</div>`;
+
+  const live = cls.students.filter(s => !s.hidden);
+  let html = "", shown = 0;
+
+  if(mode === "table" && room){
+    const out = live.filter(s => !seatOf[s.id] && match(s)).sort(byName);
+    if(out.length){ html += wrap("var(--orange)", head("No seat yet","var(--orange)",out.length) + out.map(row).join("")); shown += out.length; }
+    room.objects.filter(o => o.kind === "table").forEach(o => {
+      const kids = o.seats
+        .map(seat => ({ seat, g: seatGlobal(o, seat), st: cls.seating[seat.id] ? studentById(cls, cls.seating[seat.id]) : null }))
+        .filter(x => x.st && !x.st.hidden && match(x.st))
+        .sort((a,b) => (Math.abs(a.g.y - b.g.y) > 20 ? a.g.y - b.g.y : a.g.x - b.g.x));
+      const filled = o.seats.filter(s => cls.seating[s.id]).length;
+      if(!kids.length && q) return;
+      html += wrap(o.color, head(o.label, o.color, `${filled} of ${o.seats.length}`) +
+        (kids.length ? kids.map(x => row(x.st)).join("")
+                     : `<div style="padding:2px 12px 8px;color:var(--ink-faint);font-size:12.5px">Empty</div>`));
+      shown += kids.length;
+    });
+  } else {
+    const arr = live.filter(match).sort(byName);
+    html = arr.map(row).join(""); shown = arr.length;
+  }
+  if(U.showHidden){
+    const hid = cls.students.filter(s => s.hidden && match(s)).sort(byName);
+    if(hid.length){ html += wrap("#c9c2b2", head("Hidden","#c9c2b2",hid.length) + hid.map(row).join("")); shown += hid.length; }
+  }
+
+  list.innerHTML = shown ? html : `<div style="padding:18px 14px;color:var(--ink-soft);font-size:14px">${
+    q ? "Nobody matches that." : "No students yet. Type a name above and press Enter, or paste your whole list."}</div>`;
+
+  list.querySelectorAll("[data-roster-check]").forEach(cb => cb.addEventListener("click", e => {
+    e.stopPropagation();
+    const id = cb.dataset.rosterCheck;
+    if(cb.checked) U.multi.add(id); else U.multi.delete(id);
+    renderSelectBar(cls); renderRosterList(cls);
+  }));
+  list.querySelectorAll("[data-roster-row]").forEach(rw => rw.addEventListener("click", e => {
+    if(drag.suppressClick || e.target.closest("[data-roster-check]")) return;
+    const id = rw.dataset.rosterRow;
+    if(U.pairing){ finishPair(id); return; }
+    U.pick = (U.pick === id) ? null : id;
+    render();
+  }));
+  if(!list.dataset.hoverWired){
+    list.dataset.hoverWired = "1";
+    list.addEventListener("mouseover", e => {
+      const rw = e.target.closest("[data-roster-row]"); if(!rw) return;
+      const card = document.querySelector(`#stage [data-student-card="${rw.dataset.rosterRow}"]`);
+      const t = card ? card.closest("[data-seat-id]") : null;
+      if(t) t.classList.add("locate");
+    });
+    list.addEventListener("mouseout", () => document.querySelectorAll(".locate").forEach(el => el.classList.remove("locate")));
+  }
+}
+function renderSelectBar(cls){
+  const bar = $("selectBar"), n = U.multi.size;
+  if(!n){ bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
+  const two = n === 2, ids = [...U.multi];
+  bar.innerHTML = `<b>${plural(n,"picked","picked")}</b>
+    <button class="btn small" ${two?"":"disabled"} title="${two?"":"Tick exactly two names"}" id="mApart">Keep apart</button>
+    <button class="btn small" ${two?"":"disabled"} title="${two?"":"Tick exactly two names"}" id="mTogether">Keep together</button>
+    ${S.tags.length ? `<div class="anchor"><button class="btn small" id="mTagBtn">Label ▾</button>
+      <div class="menu hidden" id="mTagMenu">
+        ${S.tags.map(t => `<button data-m-tag="${t.id}"><span class="tagchip" style="background:${t.color}">${esc(t.name)}</span> &nbsp;add or remove</button>`).join("")}
+      </div></div>` : ""}
+    <button class="btn small" id="mHide">Hide</button>
+    <button class="btn small quiet" id="mClear">Clear</button>`;
+  $("mApart").addEventListener("click", () => { if(two) makePair("separate", ids[0], ids[1]); });
+  $("mTogether").addEventListener("click", () => { if(two) makePair("together", ids[0], ids[1]); });
+  const tb = $("mTagBtn"); if(tb) tb.addEventListener("click", () => toggleMenu("mTagMenu"));
+  bar.querySelectorAll("[data-m-tag]").forEach(b => b.addEventListener("click", () => {
+    const tid = b.dataset.mTag;
+    mutate("Label students", () => {
+      const all = ids.every(id => { const st = studentById(cls,id); return st && st.tagIds.includes(tid); });
+      ids.forEach(id => {
+        const st = studentById(cls,id); if(!st) return;
+        if(all) st.tagIds = st.tagIds.filter(x => x !== tid);
+        else if(!st.tagIds.includes(tid)) st.tagIds.push(tid);
+      });
+    });
+  }));
+  $("mHide").addEventListener("click", () => {
+    mutate("Hide students", () => {
+      ids.forEach(id => { const st = studentById(cls,id); if(st) st.hidden = true; });
+      cleanSeating(cls);
+    });
+    U.multi = new Set(); render();
+    toast(`${plural(ids.length,"student")} hidden — not deleted. Tick “Show hidden” at the bottom to bring them back.`, { ms:6000, undo:true });
+  });
+  $("mClear").addEventListener("click", () => { U.multi = new Set(); render(); });
+}
+function renderRulesBlock(cls){
+  const el = $("rulesBlock");
+  const rules = cls.pairRules.filter(r => studentById(cls,r.studentA) && studentById(cls,r.studentB));
+  if(!rules.length){ el.innerHTML = ""; return; }
+  el.innerHTML = `<div class="rulehead" id="rulesToggle">${U.rulesOpen ? "▾" : "▸"}&nbsp; Who to keep apart (${rules.length})</div>
+    <div class="${U.rulesOpen?"":"hidden"}">
+    ${rules.map(r => {
+      const a = studentById(cls,r.studentA), b = studentById(cls,r.studentB);
+      return `<div class="rulerow">
+        <span class="rtext">${esc(a.name)} <span class="${r.type==="separate"?"apart":"together"}">${r.type==="separate"?"↮":"⇆"}</span> ${esc(b.name)}
+          <span class="muted" style="font-size:12px">${r.type==="separate"?"keep apart":"keep together"}</span></span>
+        <button class="btn small quiet" data-del-rule="${r.id}" title="Remove this note" aria-label="Remove">✕</button>
+      </div>`;
+    }).join("")}</div>`;
+  $("rulesToggle").addEventListener("click", () => { U.rulesOpen = !U.rulesOpen; renderRulesBlock(cls); });
+  el.querySelectorAll("[data-del-rule]").forEach(b => b.addEventListener("click", () => {
+    mutate("Remove a note", () => { cls.pairRules = cls.pairRules.filter(r => r.id !== b.dataset.delRule); });
+  }));
+}
+
+/* ---- one student ---- */
+function openStudent(id){
+  const cls = curClass(), st = studentById(cls, id);
+  if(!st) return;
+  openModal(`
+    <div class="mhead"><h2>${esc(st.name)}</h2><button class="btn quiet icon" onclick="closeModal()" aria-label="Close">✕</button></div>
+    <div class="mbody">
+      <div style="margin-bottom:14px"><label style="display:block;font-size:12px;color:var(--ink-soft);font-weight:650;margin-bottom:4px">Name</label>
+        <input type="text" id="stName" value="${esc(st.name)}" style="width:100%"></div>
+      <div style="margin-bottom:14px"><label style="display:block;font-size:12px;color:var(--ink-soft);font-weight:650;margin-bottom:4px">Notes — just for you</label>
+        <textarea id="stNotes" style="width:100%;height:88px" placeholder="Needs to sit near the front. Left-handed. Allergic to latex.">${esc(st.notes)}</textarea></div>
+      ${S.tags.length ? `<div><label style="display:block;font-size:12px;color:var(--ink-soft);font-weight:650;margin-bottom:6px">Labels</label>
+        <div class="swatches">${S.tags.map(t => `<button class="tagchip" data-st-tag="${t.id}" style="background:${st.tagIds.includes(t.id)?t.color:"#cfc8b8"};font-size:12.5px;padding:6px 13px;border-radius:99px">${esc(t.name)}</button>`).join("")}</div></div>` : ""}
+    </div>
+    <div class="mfoot">
+      <button class="btn danger" id="stHide">${st.hidden ? "Show again" : "Hide this student"}</button>
+      <span style="flex:1"></span>
+      <button class="btn primary" id="stSave">Save</button>
+    </div>`);
+  const pend = new Set(st.tagIds);
+  document.querySelectorAll("[data-st-tag]").forEach(b => b.addEventListener("click", () => {
+    const tid = b.dataset.stTag;
+    if(pend.has(tid)) pend.delete(tid); else pend.add(tid);
+    b.style.background = pend.has(tid) ? tagById(tid).color : "#cfc8b8";
+  }));
+  $("stSave").addEventListener("click", () => {
+    const name = $("stName").value.trim() || st.name;
+    const notes = $("stNotes").value;
+    const tags = [...pend];
+    const changed = name !== st.name || notes !== st.notes || JSON.stringify(tags) !== JSON.stringify(st.tagIds);
+    closeModal();
+    if(changed) mutate("Edit a student", () => { st.name = name; st.notes = notes; st.tagIds = tags; });
+  });
+  $("stHide").addEventListener("click", () => {
+    closeModal();
+    const nowHidden = !st.hidden;
+    mutate(nowHidden ? "Hide a student" : "Show a student again", () => { st.hidden = nowHidden; cleanSeating(cls); });
+    if(nowHidden) toast(`${st.name} is hidden, not deleted. Tick “Show hidden” at the bottom of the student list to bring them back.`, { ms:6000, undo:true });
+  });
+  setTimeout(() => { const n = $("stNotes"); if(n) n.focus(); }, 40);
+}
+function openCtxMenu(x, y, studentId){
+  const cls = curClass(), st = studentById(cls, studentId);
+  if(!st) return;
+  const seated = !!seatOfStudent(cls, studentId);
+  $("ctxMenu").innerHTML = `
+    <button onclick="hideCtx(); U.pick='${studentId}'; beginPair('separate')">Keep apart from…</button>
+    <button onclick="hideCtx(); U.pick='${studentId}'; beginPair('together')">Keep together with…</button>
+    <button onclick="hideCtx(); openStudent('${studentId}')">Name &amp; notes…</button>
+    ${seated ? `<button onclick="hideCtx(); unseatStudent('${studentId}')">Take out of their seat</button>` : ""}`;
+  const m = $("ctxMenu");
+  m.classList.remove("hidden");
+  m.style.left = clamp(x, 6, innerWidth - 218) + "px";
+  m.style.top  = clamp(y, 6, innerHeight - 190) + "px";
+}
+
+/* ================================================================
+   Dragging and tapping in the class view
+================================================================ */
+const drag = { active:false, moved:false, id:null, pid:null, startX:0, startY:0, srcCard:null, fromRoster:false };
+const tdrag = { active:false, toldShared:false };
+
+function classPointerDown(e){
+  if(U.view !== "class") return;
+  if(e.button !== undefined && e.button !== 0) return;
+  if(e.target.closest("[data-roster-check]")) return;
+  let card = e.target.closest(".scard");
+  if(card && !card.closest("#classView")) card = null;
+  const rowEl = card ? null : e.target.closest("[data-roster-row]");
+
+  if(!card && !rowEl){
+    const tbl = e.target.closest("[data-table-id]");
+    if(tbl && !e.target.closest(".tshuffle") && !e.target.closest("[data-seat-id]")){
+      const cls = curClass(); if(!cls) return;
+      const room = roomById(cls.roomId); if(!room) return;
+      const o = room.objects.find(x => x.id === tbl.dataset.tableId); if(!o) return;
+      Object.assign(tdrag, { active:true, moved:false, pid:e.pointerId, objId:o.id, el:tbl,
+        startX:e.clientX, startY:e.clientY, orig:{ x:o.x, y:o.y } });
+      tdrag.seatEls = o.seats.map(s => {
+        const el = document.querySelector(`#stage [data-seat-id="${s.id}"]`);
+        return el ? { el, left:parseFloat(el.style.left), top:parseFloat(el.style.top) } : null;
+      }).filter(Boolean);
+      try{ tbl.setPointerCapture(e.pointerId); }catch(err){}
+      e.preventDefault();
+    }
+    return;
+  }
+  drag.active = true; drag.moved = false;
+  drag.fromRoster = !!rowEl;
+  drag.id = card ? card.dataset.studentCard : rowEl.dataset.rosterRow;
+  drag.srcCard = card || rowEl;
+  drag.pid = e.pointerId;
+  drag.startX = e.clientX; drag.startY = e.clientY;
+  try{ drag.srcCard.setPointerCapture(e.pointerId); }catch(err){}
+}
+function classPointerMove(e){
+  if(!drag.active || e.pointerId !== drag.pid) return;
+  const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+  if(!drag.moved && Math.hypot(dx,dy) > 7){
+    drag.moved = true;
+    const cls = curClass(), st = studentById(cls, drag.id);
+    const { n1, n2 } = cardName(cls, st);
+    $("ghost").innerHTML = `<div class="scard" style="width:100%;height:100%">
+      <span class="n1">${esc(n1)}</span>${n2 ? `<span class="n2">${esc(n2)}</span>` : ""}</div>`;
+    show("ghost"); fitCards($("ghost"));
+    drag.srcCard.classList.add("drag-src");
+    applyGlow(cls, drag.id);
+  }
+  if(drag.moved){
+    const g = $("ghost");
+    g.style.left = e.clientX + "px";
+    g.style.top  = e.clientY + "px";
+    markDropTarget(e.clientX, e.clientY);
+    e.preventDefault();
+  }
+}
+function dropTargetAt(x, y){
+  const el = document.elementFromPoint(x, y);
+  if(!el) return null;
+  const seat = el.closest("[data-seat-id]");
+  if(seat && seat.closest("#classView")) return { kind:"seat", seatId:seat.dataset.seatId, el:seat };
+  const bench = el.closest("#benchBar");
+  if(bench) return { kind:"bench", el:bench };
+  return null;
+}
+function markDropTarget(x, y){
+  document.querySelectorAll(".droptarget").forEach(el => el.classList.remove("droptarget"));
+  const t = dropTargetAt(x, y);
+  if(t) t.el.classList.add("droptarget");
+}
+function classPointerUp(e){
+  if(!drag.active || e.pointerId !== drag.pid) return;
+  const wasDrag = drag.moved, id = drag.id;
+  drag.active = false;
+  document.querySelectorAll(".droptarget").forEach(el => el.classList.remove("droptarget"));
+  hide("ghost");
+  if(drag.srcCard) drag.srcCard.classList.remove("drag-src");
+
+  if(wasDrag){
+    drag.suppressClick = true;
+    setTimeout(() => { drag.suppressClick = false; }, 0);
+    const t = dropTargetAt(e.clientX, e.clientY);
+    if(t && t.kind === "seat") placeStudent(id, t.seatId);
+    else if(t && t.kind === "bench") unseatStudent(id);
+    else applyGlow(curClass(), U.pick);
+    drag.fromRoster = false;
+    return;
+  }
+  if(drag.fromRoster){ drag.fromRoster = false; return; }
+  if(U.pairing){ finishPair(id); return; }
+  const cls = curClass();
+  if(U.pick && U.pick !== id){
+    const targetSeat = seatOfStudent(cls, id);
+    if(targetSeat){ const moving = U.pick; U.pick = null; placeStudent(moving, targetSeat); return; }
+  }
+  U.pick = (U.pick === id) ? null : id;
+  render();
+}
+function classSeatClick(e){
+  if(U.view !== "class") return;
+  const seatEl = e.target.closest("[data-seat-id]");
+  if(!seatEl || e.target.closest(".scard")) return;
+  if(U.pick){ const moving = U.pick; U.pick = null; placeStudent(moving, seatEl.dataset.seatId); }
+}
+function tableMove(e){
+  if(!tdrag.active || e.pointerId !== tdrag.pid || U.view !== "class") return;
+  const dxp = e.clientX - tdrag.startX, dyp = e.clientY - tdrag.startY;
+  if(!tdrag.moved && Math.hypot(dxp,dyp) > 7){ tdrag.moved = true; tdrag.el.style.cursor = "grabbing"; }
+  if(!tdrag.moved) return;
+  const dx = dxp / lastScale, dy = dyp / lastScale;
+  const nx = snap10(tdrag.orig.x + dx), ny = snap10(tdrag.orig.y + dy);
+  tdrag.el.style.left = nx + "px"; tdrag.el.style.top = ny + "px";
+  tdrag.seatEls.forEach(sv => {
+    sv.el.style.left = (sv.left + nx - tdrag.orig.x) + "px";
+    sv.el.style.top  = (sv.top  + ny - tdrag.orig.y) + "px";
+  });
+  e.preventDefault();
+}
+function tableUp(e){
+  if(!tdrag.active || e.pointerId !== tdrag.pid || U.view !== "class") return;
+  tdrag.active = false;
+  const cls = curClass(); if(!cls) return;
+  const room = roomById(cls.roomId);
+  const o = room && room.objects.find(x => x.id === tdrag.objId);
+  if(!o) return;
+  if(tdrag.moved){
+    drag.suppressClick = true;
+    setTimeout(() => { drag.suppressClick = false; }, 0);
+    const dx = (e.clientX - tdrag.startX)/lastScale, dy = (e.clientY - tdrag.startY)/lastScale;
+    const nx = clamp(snap10(tdrag.orig.x + dx), -40, LW-20), ny = clamp(snap10(tdrag.orig.y + dy), -20, LH-20);
+    if(nx !== o.x || ny !== o.y){
+      mutate("Move a table", () => { o.x = nx; o.y = ny; });
+      const sharers = S.classes.filter(c => !c.hidden && c.roomId === room.id).length;
+      if(!tdrag.toldShared && sharers > 1){
+        tdrag.toldShared = true;
+        toast(`Moved. ${sharers} classes use this room, so they all see this change.`, { ms:6000, undo:true });
+      }
+    } else render();
+    return;
+  }
+  openTableMenu(o, e.clientX, e.clientY);
+}
+function openTableMenu(o, x, y){
+  const cls = curClass();
+  const kids = o.kind === "table" ? o.seats.filter(s => cls.seating[s.id]).length : 0;
+  const m = $("ctxMenu");
+  m.innerHTML = `<div class="mlabel">${esc(o.label)}</div>
+    ${kids >= 2 ? `<button onclick="hideCtx(); autoSeat('table','${o.id}')">Mix up this table</button>` : ""}
+    <button onclick="hideCtx(); U.roomId=curClass().roomId; U.returnTo='class'; U.view='editor'; U.selObj='${o.id}'; U.selSeat=null; render();">Edit this room…</button>`;
+  m.style.left = Math.min(x, innerWidth - 220) + "px";
+  m.style.top  = Math.min(y, innerHeight - 130) + "px";
+  show("ctxMenu");
+}
+document.addEventListener("pointerdown", classPointerDown);
+document.addEventListener("pointermove", classPointerMove, { passive:false });
+document.addEventListener("pointerup", classPointerUp);
+document.addEventListener("pointermove", tableMove, { passive:false });
+document.addEventListener("pointerup", tableUp);
+document.addEventListener("pointercancel", () => {
+  drag.active = false; tdrag.active = false; hide("ghost");
+  document.querySelectorAll(".droptarget").forEach(el => el.classList.remove("droptarget"));
+  if(drag.srcCard) drag.srcCard.classList.remove("drag-src");
+});
+document.addEventListener("click", classSeatClick);
+document.addEventListener("contextmenu", e => {
+  const card = e.target.closest(".scard");
+  if(card && card.closest("#classView") && U.view === "class"){
+    e.preventDefault();
+    openCtxMenu(e.clientX, e.clientY, card.dataset.studentCard);
+  }
+});
+document.addEventListener("mouseover", e => {
+  if(U.view !== "class" || drag.active) return;
+  const card = e.target.closest(".scard");
+  if(!card || !card.closest("#classView")) return;
+  applyGlow(curClass(), card.dataset.studentCard);
+  if(card.closest("#canvasCol")){
+    const rw = document.querySelector(`#rosterList [data-roster-row="${card.dataset.studentCard}"]`);
+    if(rw){ rw.classList.add("hoverrow"); rw.scrollIntoView({ block:"nearest" }); }
+  }
+});
+document.addEventListener("mouseout", e => {
+  if(!e.target.closest(".scard")) return;
+  document.querySelectorAll(".hoverrow").forEach(el => el.classList.remove("hoverrow"));
+  if(U.view === "class" && !drag.active) applyGlow(curClass(), U.pick);
+});
+document.addEventListener("click", e => {
+  if(U.view !== "class" || U.pairing || !U.pick) return;
+  if(e.target.closest("#canvasScroller") && !e.target.closest("[data-seat-id]") && !e.target.closest(".scard")){
+    U.pick = null; render();
+  }
+});
+
+/* ================================================================
+   Saved charts, labels & rules, name modes, help
+================================================================ */
+function openSavedCharts(){
+  const cls = curClass(); if(!cls) return;
+  const room = roomById(cls.roomId);
+  const preview = v => {
+    if(!room) return "";
+    const lines = [];
+    room.objects.filter(o => o.kind === "table").forEach(o => {
+      const names = o.seats.map(s => { const id = v.seatingSnapshot[s.id]; const st = id && studentById(cls,id); return st ? st.name : null; }).filter(Boolean);
+      if(names.length) lines.push(o.label + ": " + names.join(", "));
+    });
+    return lines.length ? lines.join("\n") : "(nobody seated)";
+  };
+  openModal(`
+    <div class="mhead"><h2>Saved charts</h2><button class="btn quiet icon" onclick="closeModal()" aria-label="Close">✕</button></div>
+    <div class="mbody">
+      <p class="muted" style="margin-top:0;font-size:14px">Keep a chart you liked so you can come back to it. The app also tucks one away by itself right before it seats or mixes everyone.</p>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input type="text" id="chartName" placeholder="Name this one, e.g. “Clay unit”" style="flex:1">
+        <button class="btn primary" id="chartSave">Save this chart</button>
+      </div>
+      ${cls.saved.length ? cls.saved.map(v => `
+        <div class="vrow">
+          <div class="grow">
+            <div class="vname">${esc(v.name)} ${v.auto ? '<span class="autoTag">saved for you</span>' : ""}</div>
+            <div class="vdate">${fmtDate(v.timestamp)} · ${plural(Object.keys(v.seatingSnapshot).length,"student")} seated</div>
+          </div>
+          <button class="btn small quiet" data-v-prev="${v.id}">Peek</button>
+          <button class="btn small" data-v-use="${v.id}">Use this</button>
+          <button class="btn small quiet danger" data-v-del="${v.id}" aria-label="Delete">✕</button>
+        </div>
+        <div class="vpreview hidden" data-v-box="${v.id}">${esc(preview(v))}</div>`).join("")
+        : `<p class="muted">Nothing saved yet.</p>`}
+    </div>`, true);
+  $("chartSave").addEventListener("click", () => { saveChart($("chartName").value.trim()); openSavedCharts(); });
+  document.querySelectorAll("[data-v-prev]").forEach(b => b.addEventListener("click", () =>
+    document.querySelector(`[data-v-box="${b.dataset.vPrev}"]`).classList.toggle("hidden")));
+  document.querySelectorAll("[data-v-use]").forEach(b => b.addEventListener("click", () => restoreChart(b.dataset.vUse)));
+  document.querySelectorAll("[data-v-del]").forEach(b => b.addEventListener("click", () => {
+    mutate("Delete a saved chart", () => { cls.saved = cls.saved.filter(v => v.id !== b.dataset.vDel); });
+    openSavedCharts();
+  }));
+}
+
+function openNameModes(){
+  const opt = (val, label, ex) => `<label class="checkrow"><input type="radio" name="nm" value="${val}" ${S.nameMode===val?"checked":""}>
+    <span>${label}<span class="cd">Shows as “${ex}”</span></span></label>`;
+  openModal(`
+    <div class="mhead"><h2>How names show on the chart</h2><button class="btn quiet icon" onclick="closeModal()" aria-label="Close">✕</button></div>
+    <div class="mbody">
+      <p class="muted" style="margin-top:0;font-size:14px">Chairs are small, so shorter names are easier to read across the room. Full names are always in the student list, and you can pick a different setting when you print.</p>
+      ${opt("first","First name only","Elizabeth")}
+      ${opt("firstLast","First name and last initial","Elizabeth K.")}
+      ${opt("full","Full name","Elizabeth Kowalski")}
+      ${opt("initials","Initials only — good for projecting","E.K.")}
+    </div>
+    <div class="mfoot"><button class="btn primary" onclick="closeModal()">Done</button></div>`);
+  document.querySelectorAll("input[name=nm]").forEach(r => r.addEventListener("change", e => {
+    S.nameMode = e.target.value; persist(); render();
+  }));
+}
+
+function openSeatingRules(){
+  const ruleText = tr => {
+    const a = tagById(tr.tagA), b = tagById(tr.tagB);
+    if(!a || !b) return "";
+    const where = tr.scope === "sameTable" ? "at the same table" : "next to each other";
+    return (tr.type === "avoid" ? "Try not to seat " : "Try to seat ") +
+      `<b>${esc(a.name)}</b> and <b>${esc(b.name)}</b> ${where}`;
+  };
+  openModal(`
+    <div class="mhead"><h2>Labels &amp; automatic rules</h2><button class="btn quiet icon" onclick="closeModal()" aria-label="Close">✕</button></div>
+    <div class="mbody">
+      <p class="muted" style="margin-top:0;font-size:14px">All optional. A label describes a student (“Chatty”, “Helper”). A rule tells “Seat everyone” what to aim for. Plenty of teachers skip this and just use keep-apart notes.</p>
+      <h3 style="font-size:15px;margin:14px 0 4px">Labels</h3>
+      ${S.tags.map(t => `<div class="tagrow">
+        <span class="swatch on" style="background:${t.color};width:22px;height:22px" data-tag-color="${t.id}" title="Change color"></span>
+        <input type="text" value="${esc(t.name)}" data-tag-name="${t.id}" aria-label="Label name">
+        <button class="btn small quiet danger" data-tag-del="${t.id}" aria-label="Delete label">✕</button>
+      </div>`).join("") || `<p class="muted" style="font-size:13.5px">None yet.</p>`}
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <input type="text" id="newTagName" placeholder="New label, e.g. “Front row”" style="flex:1">
+        <button class="btn" id="newTagBtn">Add label</button>
+      </div>
+      <h3 style="font-size:15px;margin:20px 0 4px">Rules that use labels</h3>
+      ${S.tagRules.map(tr => `<div class="rulerow" style="padding:7px 0">
+        <span class="rtext">${ruleText(tr)}</span>
+        <button class="btn small quiet danger" data-tr-del="${tr.id}" aria-label="Delete rule">✕</button></div>`).join("")
+        || `<p class="muted" style="font-size:13.5px">None yet.</p>`}
+      ${S.tags.length ? `<div class="rulebuilder">
+        <select id="trType" aria-label="Rule kind"><option value="avoid">Try not to seat</option><option value="prefer">Try to seat</option></select>
+        <select id="trA" aria-label="First label">${S.tags.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>
+        <span>and</span>
+        <select id="trB" aria-label="Second label">${S.tags.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join("")}</select>
+        <select id="trScope" aria-label="Where"><option value="adjacent">next to each other</option><option value="sameTable">at the same table</option></select>
+        <button class="btn small" id="trAdd">Add rule</button>
+      </div>` : ""}
+    </div>`, true);
+  document.querySelectorAll("[data-tag-name]").forEach(i => i.addEventListener("change", () => {
+    const t = tagById(i.dataset.tagName); if(!t) return;
+    const v = i.value.trim(); if(!v || v === t.name) return;
+    mutate("Rename a label", () => { t.name = v; });
+  }));
+  document.querySelectorAll("[data-tag-color]").forEach(sw => sw.addEventListener("click", () => {
+    const t = tagById(sw.dataset.tagColor); if(!t) return;
+    mutate("Change a label color", () => { t.color = TAG_COLORS[(TAG_COLORS.indexOf(t.color)+1) % TAG_COLORS.length]; });
+    openSeatingRules();
+  }));
+  document.querySelectorAll("[data-tag-del]").forEach(b => b.addEventListener("click", () => {
+    const t = tagById(b.dataset.tagDel); if(!t) return;
+    openConfirm(`Delete the “${t.name}” label?`, "It comes off every student who has it, and any rule using it goes too.", "Delete label", () => {
+      mutate("Delete a label", () => {
+        S.tags = S.tags.filter(x => x.id !== t.id);
+        S.tagRules = S.tagRules.filter(r => r.tagA !== t.id && r.tagB !== t.id);
+        S.classes.forEach(c => c.students.forEach(s => { s.tagIds = s.tagIds.filter(x => x !== t.id); }));
+      });
+      openSeatingRules();
+    }, true);
+  }));
+  $("newTagBtn").addEventListener("click", () => {
+    const v = $("newTagName").value.trim(); if(!v) return;
+    mutate("Add a label", () => { S.tags.push({ id:uid(), name:v, color:TAG_COLORS[S.tags.length % TAG_COLORS.length] }); });
+    openSeatingRules();
+  });
+  const ta = $("trAdd");
+  if(ta) ta.addEventListener("click", () => {
+    mutate("Add a rule", () => {
+      S.tagRules.push({ id:uid(), type:$("trType").value, tagA:$("trA").value, tagB:$("trB").value, scope:$("trScope").value });
+    });
+    openSeatingRules();
+  });
+  document.querySelectorAll("[data-tr-del]").forEach(b => b.addEventListener("click", () => {
+    mutate("Remove a rule", () => { S.tagRules = S.tagRules.filter(r => r.id !== b.dataset.trDel); });
+    openSeatingRules();
+  }));
+}
+
+function openHelp(){
+  openModal(`
+    <div class="mhead"><h2>How to use this</h2><button class="btn quiet icon" onclick="closeModal()" aria-label="Close">✕</button></div>
+    <div class="mbody">
+      <div class="helpStep"><span class="num">1</span><span class="txt"><b>Make a class</b> and add your students. Type a name and press Enter, or press <b>Paste a list</b> and drop in your whole roster at once.</span></div>
+      <div class="helpStep"><span class="num">2</span><span class="txt"><b>Seat them.</b> Drag a name onto a chair. Dropping someone on a chair that's taken swaps the two — that's the whole trick. On a tablet, tap a name, then tap a chair. Or press <b>Seat everyone</b> and let the app do it.</span></div>
+      <div class="helpStep"><span class="num">3</span><span class="txt"><b>Note who can't sit together.</b> Tap a student, choose <b>Keep apart from…</b>, then tap the other one. The app puts a small ⚠ on the chart when they end up close, and “Seat everyone” tries to honor it.</span></div>
+      <div class="helpStep"><span class="num">4</span><span class="txt"><b>Print it.</b> One landscape page, like your paper template. You can print a blank one to fill in by hand too.</span></div>
+      <div class="helpStep"><span class="num">5</span><span class="txt"><b>Change the furniture</b> with <b>Edit this room</b>. Rooms are shared, so if all your classes use the same art room, moving a table once fixes every chart.</span></div>
+      <p style="margin-top:18px;font-size:14.5px"><b>Nothing here is risky.</b> Everything saves by itself, and everything can be undone with the Undo button up top. Nothing leaves this computer.</p>
+      <h3 style="font-size:14px;margin:18px 0 6px;color:var(--ink-soft)">Shortcuts</h3>
+      <div class="shortcutrow"><span>Undo</span><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></span></div>
+      <div class="shortcutrow"><span>Redo</span><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></span></div>
+      <div class="shortcutrow"><span>Put down whoever you picked up</span><span><kbd>Esc</kbd></span></div>
+      <div class="shortcutrow"><span>More options for a student</span><span>right-click their card</span></div>
+    </div>
+    <div class="mfoot"><button class="btn primary" onclick="closeModal()">Got it</button></div>`, true);
+}
+
+/* ================================================================
+   Print
+================================================================ */
+function openPrint(){
+  const cls = curClass(); if(!cls) return;
+  const o = U.printOpts;
+  const room = roomById(cls.roomId);
+  const out = liveStudents(cls).filter(s => !new Set(Object.values(cls.seating)).has(s.id)).length;
+  openModal(`
+    <div class="mhead"><h2>Print “${esc(cls.name)}”</h2><button class="btn quiet icon" onclick="closeModal()" aria-label="Close">✕</button></div>
+    <div class="mbody">
+      <label class="checkrow"><input type="radio" name="pn" value="chart" ${o.names==="chart"?"checked":""}>
+        <span>Same names as on screen<span class="cd">Whatever you picked in “How names show”</span></span></label>
+      <label class="checkrow"><input type="radio" name="pn" value="full" ${o.names==="full"?"checked":""}>
+        <span>Full names<span class="cd">Best for a substitute teacher</span></span></label>
+      <label class="checkrow"><input type="radio" name="pn" value="first" ${o.names==="first"?"checked":""}>
+        <span>First names only<span class="cd">Biggest, easiest to read across the room</span></span></label>
+      <hr style="border:none;border-top:1px solid var(--line);margin:10px 0">
+      <label class="checkrow"><input type="checkbox" id="pList" ${o.list?"checked":""}>
+        <span>Add a table-by-table list underneath<span class="cd">Handy for taking attendance</span></span></label>
+      <label class="checkrow"><input type="checkbox" id="pNotes" ${o.notes?"checked":""}> Include your notes about each student</label>
+      <label class="checkrow"><input type="checkbox" id="pTags" ${o.tags?"checked":""}> Include labels</label>
+      <label class="checkrow"><input type="checkbox" id="pBlank" ${o.blank?"checked":""}>
+        <span>Blank chart<span class="cd">Empty chairs and a date line, to fill in by hand</span></span></label>
+      <p class="muted" style="font-size:13px;margin-bottom:0">One landscape page. ${room ? `${plural(seatTotal(room),"chair")}` : ""}${out && !o.blank ? ` · ${plural(out,"student")} with no seat will be listed at the bottom` : ""}.</p>
+    </div>
+    <div class="mfoot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="goPrint">Print</button></div>`);
+  $("goPrint").addEventListener("click", () => {
+    U.printOpts = { names:document.querySelector("input[name=pn]:checked").value,
+      notes:$("pNotes").checked, tags:$("pTags").checked, blank:$("pBlank").checked, list:$("pList").checked };
+    closeModal();
+    $("printRoot").innerHTML = buildPrintHTML(cls, U.printOpts);
+    window.print();
+  });
+}
+window.addEventListener("afterprint", () => { $("printRoot").innerHTML = ""; });
+
+function printName(cls, st, mode){
+  if(mode === "full") return { n1: nameParts(st.name).first, n2: nameParts(st.name).rest };
+  if(mode === "first") return { n1: nameParts(st.name).first, n2: sharesFirstName(cls,st) ? (nameParts(st.name).rest||"").slice(0,1) + "." : "" };
+  return cardName(cls, st);
+}
+function buildPrintHTML(cls, opts){
+  const room = roomById(cls.roomId);
+  if(!room) return "";
+  const box = contentBox(room);
+  const seatedSet = new Set(Object.values(cls.seating));
+  const out = opts.blank ? [] : liveStudents(cls).filter(s => !seatedSet.has(s.id));
+  const footLines = [];
+  if(out.length) footLines.push("<b>No seat:</b> " + esc(out.map(s => s.name).join(", ")));
+  if(opts.list && !opts.blank){
+    room.objects.filter(o => o.kind === "table").forEach(o => {
+      const names = o.seats.map(s => { const id = cls.seating[s.id]; const st = id && studentById(cls,id); return st ? st.name : null; }).filter(Boolean);
+      if(names.length) footLines.push(`<b>${esc(o.label)}:</b> ${esc(names.join(", "))}`);
+    });
+  }
+  const footH = footLines.length ? 16 + footLines.length * 13 : 4;
+  const pageW = 990, headH = 34;
+  const chartH = 710 - headH - footH;
+  const scale = Math.min(pageW / box.w, chartH / box.h);
+
+  let stage = "";
+  room.objects.forEach(o => {
+    const style = `left:${o.x}px; top:${o.y}px; width:${o.w}px; height:${o.h}px; transform:rotate(${o.rotation||0}deg);`;
+    stage += o.kind === "prop"
+      ? `<div class="pObj pprop ${o.shape==="ellipse"?"ellipse":""}" style="${style} border:1.6px dashed #999; background:#f4f4f4;">
+           <span class="rlabel" style="color:#666">${esc(o.label)}</span></div>`
+      : `<div class="pObj ${o.shape==="ellipse"?"ellipse":""}" style="${style} border:2px solid ${o.color}; background:${o.color}12;">
+           <span class="rlabel" style="color:${o.color}">${esc(o.label)}</span></div>`;
+  });
+  allSeats(room).forEach(({ seat, obj, gx, gy }) => {
+    const id = opts.blank ? null : cls.seating[seat.id];
+    const st = id ? studentById(cls, id) : null;
+    let inner = "";
+    if(st){
+      const { n1, n2 } = printName(cls, st, opts.names);
+      const fs = fitSize(n1, 750, SEAT - 8, 8, 19);
+      inner += `<span class="pn1" style="font-size:${fs.toFixed(1)}px">${esc(n1)}</span>`;
+      if(n2) inner += `<span class="pn2" style="font-size:${Math.min(fs*0.72, fitSize(n2,560,SEAT-8,7,13)).toFixed(1)}px">${esc(n2)}</span>`;
+      const meta = [];
+      if(opts.tags && st.tagIds.length) meta.push(st.tagIds.map(t => tagById(t)).filter(Boolean).map(t => t.name).join(", "));
+      if(opts.notes && st.notes) meta.push(st.notes.length > 30 ? st.notes.slice(0,29) + "…" : st.notes);
+      if(meta.length) inner += `<span class="pmeta">${esc(meta.join(" · "))}</span>`;
+    }
+    stage += `<div class="pSeat" style="left:${gx}px; top:${gy}px; border-color:${obj.color};">${inner}</div>`;
+  });
+
+  const dateLine = opts.blank
+    ? `<div class="pf"><span class="pfl">Date</span><span class="pfv">&nbsp;</span></div>`
+    : `<div class="pf"><span class="pfl">Printed</span><span>${new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})}</span></div>`;
+
+  return `<div class="pPage">
+    <div class="pHead">
+      <span class="pt">${opts.blank ? "&nbsp;" : esc(cls.name)}</span>
+      ${opts.blank ? `<div class="pf"><span class="pfl">Class</span><span class="pfv">&nbsp;</span></div>` : ""}
+      ${dateLine}
+      <span style="flex:1"></span>
+      <span class="pfl" style="font-weight:500;color:#777">${esc(room.name)}</span>
+    </div>
+    <div class="pStageBox" style="width:${Math.round(box.w*scale)}px; height:${Math.round(box.h*scale)}px;">
+      <div class="pStage" style="transform:scale(${scale}) translate(${-box.x}px,${-box.y}px); width:${LW}px; height:${LH}px;">${stage}</div>
+    </div>
+    ${footLines.length ? `<div class="pFoot">${footLines.join("<br>")}</div>` : ""}
+  </div>`;
+}
+
+/* ================================================================
+   Room editor
+================================================================ */
+const snap10 = v => Math.round(v/10) * 10;
+
+function renderEditor(){
+  const room = roomById(U.roomId);
+  renderEditorTools(room);
+  renderEditorCanvas(room);
+  renderPropPanel(room);
+}
+function renderEditorTools(room){
+  const used = S.classes.filter(c => !c.hidden && c.roomId === room.id).length;
+  $("editorTools").innerHTML = `
+    <input id="roomName" class="inlineName" value="${esc(room.name)}" aria-label="Room name">
+    <span class="muted" style="font-size:13px">${plural(seatTotal(room),"seat")} · used by ${plural(used,"class","classes")}</span>
+    <div class="spacer" style="flex:1"></div>
+    <button class="btn" onclick="addTable()">+ Add a table</button>
+    <div class="anchor">
+      <button class="btn" id="addPropBtn">+ Add furniture ▾</button>
+      <div class="menu hidden" id="addPropMenu">
+        ${["Rug","Sink","Teacher desk","Kiln","Drying rack","Door","Storage","Shelf","Window"].map(p =>
+          `<button onclick="closeMenus(); addProp('${p}')">${p}</button>`).join("")}
+        <div class="mnote">Furniture has no chairs — it's just there so the chart looks like your room.</div>
+      </div>
+    </div>
+    <button class="btn primary" onclick="leaveEditor()">Done</button>`;
+  $("editorHint").innerHTML = used > 1
+    ? `<span>⚠</span><span>${used} classes use this room, so anything you change here shows up in all of them. Drag a table to move it. Click one to rename it, change its color, or change how many chairs it has.</span>`
+    : `<span>Drag a table to move it. Click one to rename it, change its color, or change how many chairs it has.</span>`;
+  $("roomName").addEventListener("change", e => {
+    const v = e.target.value.trim() || "Untitled room";
+    if(v !== room.name) mutate("Rename a room", () => { room.name = v; });
+  });
+  $("addPropBtn").addEventListener("click", () => toggleMenu("addPropMenu"));
+}
+function leaveEditor(){
+  U.selObj = null; U.selSeat = null;
+  U.view = (U.returnTo === "class" && curClass()) ? "class" : "home";
+  render();
+}
+function addTable(){
+  const room = roomById(U.roomId);
+  const used = room.objects.map(o => o.label);
+  const next = TABLE_COLORS.find(([n]) => !used.includes(n)) || TABLE_COLORS[room.objects.length % TABLE_COLORS.length];
+  let obj = null;
+  mutate("Add a table", () => {
+    obj = { id:uid(), kind:"table", label:next[0], color:next[1], shape:"rect",
+      x: 420 + (room.objects.length % 3) * 26, y: 260 + (room.objects.length % 3) * 26,
+      w:220, h:130, rotation:0, seatArrangement:"perimeter", seatCount:6, seats:[] };
+    applySeatAuto(obj);
+    room.objects.push(obj);
+  });
+  U.selObj = obj.id; U.selSeat = null; render();
+}
+function addProp(label){
+  const room = roomById(U.roomId);
+  let obj = null;
+  mutate("Add " + label.toLowerCase(), () => {
+    obj = { id:uid(), kind:"prop", label, color:"#8A8578", shape:"rect",
+      x:460, y:300, w:180, h:90, rotation:0, seatArrangement:"row", seatCount:0, seats:[] };
+    room.objects.push(obj);
+  });
+  U.selObj = obj.id; U.selSeat = null; render();
+}
+function renderEditorCanvas(room){
+  const stage = $("stage2");
+  fitStage("canvasScroller2", "stageBox2", "stage2", { x:0, y:0, w:LW, h:LH }, 1.4);
+  let html = "";
+  room.objects.forEach(o => {
+    const sel = U.selObj === o.id;
+    const style = `left:${o.x}px; top:${o.y}px; width:${o.w}px; height:${o.h}px; transform:rotate(${o.rotation||0}deg);`;
+    const label = `<span class="rlabel" ${o.kind==="table"?`style="color:${o.color}"`:""}>${esc(o.label)}</span>`;
+    html += o.kind === "prop"
+      ? `<div class="robj prop editable ${o.shape==="ellipse"?"ellipse":""} ${sel?"selectedObj":""}" data-obj="${o.id}" style="${style}">${label}</div>`
+      : `<div class="robj editable ${o.shape==="ellipse"?"ellipse":""} ${sel?"selectedObj":""}" data-obj="${o.id}"
+           style="${style} background:${o.color}1C; border:2px solid ${o.color};">${label}</div>`;
+  });
+  allSeats(room).forEach(({ seat, obj, gx, gy }) => {
+    html += `<div class="seat empty editseat ${U.selSeat===seat.id?"selseat":""}" data-edit-seat="${seat.id}" data-edit-seat-obj="${obj.id}"
+      style="left:${gx}px; top:${gy}px; border-color:${obj.color}80; background:${obj.color}0C;" title="${esc(obj.label)} — drag to nudge"></div>`;
+  });
+  const sel = room.objects.find(o => o.id === U.selObj);
+  if(sel){
+    const cx = sel.x + sel.w/2, cy = sel.y + sel.h/2;
+    const r = (sel.rotation||0)*Math.PI/180, cs = Math.cos(r), sn = Math.sin(r);
+    const rot = (lx,ly) => ({ x: cx + lx*cs - ly*sn, y: cy + lx*sn + ly*cs });
+    const corners = [rot(-sel.w/2,-sel.h/2), rot(sel.w/2,-sel.h/2), rot(sel.w/2,sel.h/2), rot(-sel.w/2,sel.h/2)];
+    const minY = Math.min(...corners.map(c => c.y));
+    const se = rot(sel.w/2, sel.h/2);
+    html += `<div class="objbtns" style="left:${cx}px; top:${Math.max(minY - 48, 8)}px;">
+        <button class="btn" data-rot="${sel.id}" title="Turn it a little">↻ Turn</button>
+        <button class="btn" data-copy-obj="${sel.id}" title="Make another one just like it">Copy</button>
+        <button class="btn danger" data-del-obj="${sel.id}" title="Remove it from the room">Remove</button>
+      </div>
+      <div class="handle" data-resize="${sel.id}" title="Drag to resize" style="left:${se.x}px; top:${se.y}px;"></div>`;
+  }
+  stage.innerHTML = html;
+  stage.querySelectorAll("[data-rot]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const o = room.objects.find(x => x.id === b.dataset.rot);
+    mutate("Turn", () => { o.rotation = ((o.rotation||0) + 15) % 360; });
+  }));
+  stage.querySelectorAll("[data-copy-obj]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const o = room.objects.find(x => x.id === b.dataset.copyObj);
+    let copy = null;
+    mutate("Copy " + (o.kind === "table" ? "a table" : o.label.toLowerCase()), () => {
+      copy = deep(o); copy.id = uid(); copy.x += 30; copy.y += 30;
+      copy.seats.forEach(s => s.id = uid());
+      if(o.kind === "table"){
+        const used = room.objects.map(x => x.label);
+        const nc = TABLE_COLORS.find(([n]) => !used.includes(n));
+        if(nc){ copy.label = nc[0]; copy.color = nc[1]; }
+      }
+      room.objects.push(copy);
+    });
+    U.selObj = copy.id; render();
+  }));
+  stage.querySelectorAll("[data-del-obj]").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); deleteObj(b.dataset.delObj); }));
+}
+function unseatFromSeatIds(roomId, seatIds){
+  if(!seatIds.length) return;
+  let students = 0, classes = 0;
+  S.classes.forEach(c => {
+    if(c.roomId !== roomId) return;
+    let n = 0;
+    seatIds.forEach(sid => { if(c.seating[sid]){ delete c.seating[sid]; n++; } });
+    if(n){ students += n; classes++; }
+  });
+  if(students) toast(`${plural(students,"student")} in ${plural(classes,"class","classes")} lost their seat and went back to the not-seated row. Nobody was deleted.`, { ms:7000, undo:true });
+}
+function changeSeatCount(objId, delta){
+  const room = roomById(U.roomId);
+  const o = room.objects.find(x => x.id === objId); if(!o) return;
+  const target = clamp(o.seatCount + delta, 0, 24);
+  if(target === o.seatCount) return;
+  if(delta < 0) S.classes.forEach(c => { if(c.roomId === room.id) autoSave(c, "Before the room changed"); });
+  mutate(delta > 0 ? "Add a chair" : "Remove a chair", () => {
+    o.seatCount = target;
+    unseatFromSeatIds(room.id, applySeatAuto(o));
+  });
+}
+function deleteObj(objId){
+  const room = roomById(U.roomId);
+  const o = room.objects.find(x => x.id === objId); if(!o) return;
+  const seatIds = o.seats.map(s => s.id);
+  const anySeated = S.classes.some(c => c.roomId === room.id && seatIds.some(s => c.seating[s]));
+  const go = () => {
+    if(anySeated) S.classes.forEach(c => { if(c.roomId === room.id) autoSave(c, "Before the room changed"); });
+    mutate("Remove " + (o.kind === "table" ? "a table" : o.label.toLowerCase()), () => {
+      room.objects = room.objects.filter(x => x.id !== objId);
+      unseatFromSeatIds(room.id, seatIds);
+    });
+    U.selObj = null; U.selSeat = null; render();
+  };
+  if(anySeated) openConfirm(`Remove ${o.kind === "table" ? `the ${o.label} table` : "this " + o.label.toLowerCase()}?`,
+    "Students sitting there go back to the not-seated row in every class that uses this room. Nobody is deleted, and you can undo.", "Remove", go, true);
+  else go();
+}
+function renderPropPanel(room){
+  const panel = $("propPanel");
+  const o = room.objects.find(x => x.id === U.selObj);
+  if(!o){
+    panel.classList.remove("hidden");
+    panel.innerHTML = `<div style="font-size:13.5px;color:var(--ink-soft);line-height:1.5">
+      <b style="color:var(--ink);display:block;margin-bottom:5px;font-size:14.5px">Nothing selected</b>
+      Click a table to change its name, color, or number of chairs. Drag it to move it.
+      ${room.objects.length ? "" : `<br><br>This room is empty — press <b>+ Add a table</b> to start.`}</div>`;
+    return;
+  }
+  panel.classList.remove("hidden");
+  const seatSel = U.selSeat && o.seats.find(s => s.id === U.selSeat);
+  panel.innerHTML = `
+    <div class="prow"><label>${o.kind === "table" ? "Table name — what you call it out loud" : "Label"}</label>
+      <input type="text" id="objLabel" value="${esc(o.label)}"></div>
+    <div class="prow"><label>Color</label><div class="swatches">
+      ${TABLE_COLORS.map(([n,c]) => `<span class="swatch ${o.color===c?"on":""}" style="background:${c}" data-obj-color="${c}" title="${n}" role="button" aria-label="${n}"></span>`).join("")}
+    </div></div>
+    <div class="prow"><label>Shape</label><div class="seg">
+      <button data-obj-shape="rect" class="${o.shape==="rect"?"on":""}">Rectangle</button>
+      <button data-obj-shape="ellipse" class="${o.shape==="ellipse"?"on":""}">Round</button>
+    </div></div>
+    ${o.kind === "table" ? `
+    <div class="prow"><label>How many chairs</label>
+      <div class="stepper">
+        <button class="btn" id="seatMinus" aria-label="One less chair">−</button>
+        <span class="val">${o.seatCount}</span>
+        <button class="btn" id="seatPlus" aria-label="One more chair">+</button>
+      </div></div>
+    <div class="prow"><label>Where the chairs go</label>
+      <select id="objArr">
+        <option value="perimeter" ${o.seatArrangement==="perimeter"?"selected":""}>All the way around</option>
+        <option value="row" ${o.seatArrangement==="row"?"selected":""}>In one line</option>
+        <option value="grid" ${o.seatArrangement==="grid"?"selected":""}>Spread across it</option>
+      </select>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">Chair not quite right? Drag it. ${seatSel && seatSel.custom ? "" : "It'll stay where you put it."}</p></div>
+    ${seatSel && seatSel.custom ? `<div class="prow" style="border-top:1px solid var(--line);padding-top:10px">
+      <button class="btn small" id="seatReset" style="width:100%">Line this chair back up</button></div>` : ""}` : ""}`;
+  $("objLabel").addEventListener("change", e => {
+    const v = e.target.value.trim() || o.label;
+    if(v !== o.label) mutate("Rename", () => { o.label = v; });
+  });
+  panel.querySelectorAll("[data-obj-color]").forEach(sw => sw.addEventListener("click", () =>
+    mutate("Change a color", () => { o.color = sw.dataset.objColor; })));
+  panel.querySelectorAll("[data-obj-shape]").forEach(b => b.addEventListener("click", () => {
+    if(o.shape === b.dataset.objShape) return;
+    mutate("Change a shape", () => { o.shape = b.dataset.objShape; o.seats.forEach(s => s.custom = false); applySeatAuto(o); });
+  }));
+  const sp = $("seatPlus"), sm = $("seatMinus");
+  if(sp) sp.addEventListener("click", () => changeSeatCount(o.id, 1));
+  if(sm) sm.addEventListener("click", () => changeSeatCount(o.id, -1));
+  const arr = $("objArr");
+  if(arr) arr.addEventListener("change", e =>
+    mutate("Move the chairs", () => { o.seatArrangement = e.target.value; o.seats.forEach(s => s.custom = false); applySeatAuto(o); }));
+  const sr = $("seatReset");
+  if(sr) sr.addEventListener("click", () => mutate("Line a chair back up", () => { seatSel.custom = false; applySeatAuto(o); }));
+}
+
+/* editor pointer work */
+function clampedSeatGlobal(o, orig, dx, dy){
+  const r = (o.rotation||0)*Math.PI/180, cs = Math.cos(r), sn = Math.sin(r);
+  const ldx =  dx*cs + dy*sn, ldy = -dx*sn + dy*cs;
+  const slack = 46;
+  const ox = clamp(orig.offsetX + ldx, -slack, o.w + slack);
+  const oy = clamp(orig.offsetY + ldy, -slack, o.h + slack);
+  const cx = o.x + o.w/2, cy = o.y + o.h/2;
+  const dx0 = ox - o.w/2, dy0 = oy - o.h/2;
+  return { ox, oy, gx: cx + dx0*cs - dy0*sn, gy: cy + dx0*sn + dy0*cs };
+}
+const ed = { mode:null, moved:false, pid:null, startX:0, startY:0, objId:null, seatId:null, orig:null, el:null, seatEls:[] };
+function edDown(e){
+  if(U.view !== "editor") return;
+  if(e.button !== undefined && e.button !== 0) return;
+  if(e.target.closest("#propPanel") || e.target.closest(".objbtns") || e.target.closest("#editorTools")) return;
+  const room = roomById(U.roomId);
+  const handle = e.target.closest("[data-resize]");
+  const seatEl = e.target.closest("[data-edit-seat]");
+  const objEl  = e.target.closest("[data-obj]");
+  ed.moved = false; ed.pid = e.pointerId; ed.startX = e.clientX; ed.startY = e.clientY;
+
+  if(handle){
+    const o = room.objects.find(x => x.id === handle.dataset.resize);
+    ed.mode = "resize"; ed.objId = o.id; ed.orig = { w:o.w, h:o.h }; ed.el = document.querySelector(`[data-obj="${o.id}"]`);
+    try{ handle.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault(); return;
+  }
+  if(seatEl){
+    const o = room.objects.find(x => x.id === seatEl.dataset.editSeatObj);
+    const s = o.seats.find(x => x.id === seatEl.dataset.editSeat);
+    ed.mode = "seat"; ed.objId = o.id; ed.seatId = s.id; ed.orig = { offsetX:s.offsetX, offsetY:s.offsetY }; ed.el = seatEl;
+    try{ seatEl.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault(); return;
+  }
+  if(objEl){
+    const o = room.objects.find(x => x.id === objEl.dataset.obj);
+    ed.mode = "move"; ed.objId = o.id; ed.orig = { x:o.x, y:o.y }; ed.el = objEl;
+    ed.seatEls = o.seats.map(s => {
+      const el = document.querySelector(`[data-edit-seat="${s.id}"]`);
+      return el ? { el, left:parseFloat(el.style.left), top:parseFloat(el.style.top) } : null;
+    }).filter(Boolean);
+    try{ objEl.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault(); return;
+  }
+  if(e.target.closest("#canvasScroller2")) ed.mode = "blank";
+}
+function edMove(e){
+  if(U.view !== "editor" || !ed.mode || e.pointerId !== ed.pid) return;
+  const dxp = e.clientX - ed.startX, dyp = e.clientY - ed.startY;
+  if(!ed.moved && Math.hypot(dxp,dyp) > 6) ed.moved = true;
+  if(!ed.moved) return;
+  const dx = dxp/lastScale, dy = dyp/lastScale;
+  if(ed.mode === "move" && ed.el){
+    const nx = snap10(ed.orig.x + dx), ny = snap10(ed.orig.y + dy);
+    ed.el.style.left = nx + "px"; ed.el.style.top = ny + "px";
+    ed.seatEls.forEach(sv => {
+      sv.el.style.left = (sv.left + nx - ed.orig.x) + "px";
+      sv.el.style.top  = (sv.top  + ny - ed.orig.y) + "px";
+    });
+  } else if(ed.mode === "resize" && ed.el){
+    ed.el.style.width  = Math.max(50, snap10(ed.orig.w + dx)) + "px";
+    ed.el.style.height = Math.max(44, snap10(ed.orig.h + dy)) + "px";
+  } else if(ed.mode === "seat" && ed.el){
+    const room = roomById(U.roomId), o = room.objects.find(x => x.id === ed.objId);
+    const g = clampedSeatGlobal(o, ed.orig, dx, dy);
+    ed.el.style.left = g.gx + "px"; ed.el.style.top = g.gy + "px";
+    const oe = document.querySelector(`[data-obj="${o.id}"]`);
+    if(oe) oe.classList.add("nudging");
+  }
+  e.preventDefault();
+}
+function edUp(e){
+  if(U.view !== "editor" || !ed.mode || e.pointerId !== ed.pid) return;
+  document.querySelectorAll(".robj.nudging").forEach(el => el.classList.remove("nudging"));
+  const room = roomById(U.roomId);
+  const mode = ed.mode; ed.mode = null;
+  const dx = (e.clientX - ed.startX)/lastScale, dy = (e.clientY - ed.startY)/lastScale;
+  const o = ed.objId ? room.objects.find(x => x.id === ed.objId) : null;
+
+  if(ed.moved){
+    if(mode === "move" && o){
+      const nx = clamp(snap10(ed.orig.x + dx), -40, LW-20), ny = clamp(snap10(ed.orig.y + dy), -20, LH-20);
+      if(nx !== o.x || ny !== o.y) mutate("Move " + (o.kind === "table" ? "a table" : o.label.toLowerCase()), () => { o.x = nx; o.y = ny; });
+      else render();
+    } else if(mode === "resize" && o){
+      const nw = Math.max(50, snap10(ed.orig.w + dx)), nh = Math.max(44, snap10(ed.orig.h + dy));
+      if(nw !== o.w || nh !== o.h) mutate("Resize", () => { o.w = nw; o.h = nh; applySeatAuto(o); });
+      else render();
+    } else if(mode === "seat" && o){
+      const s = o.seats.find(x => x.id === ed.seatId);
+      const g = clampedSeatGlobal(o, ed.orig, dx, dy);
+      const probe = deep(o);
+      probe.seats.find(x => x.id === s.id).custom = false;
+      applySeatAuto(probe);
+      const home = probe.seats.find(x => x.id === s.id);
+      const nearHome = home && Math.hypot(home.offsetX - g.ox, home.offsetY - g.oy) < 14;
+      mutate("Nudge a chair", () => {
+        if(nearHome){ s.offsetX = home.offsetX; s.offsetY = home.offsetY; s.custom = false; }
+        else { s.offsetX = g.ox; s.offsetY = g.oy; s.custom = true; }
+      });
+    }
+    return;
+  }
+  if(mode === "seat"){ U.selSeat = ed.seatId; U.selObj = ed.objId; }
+  else if(mode === "move"){ U.selObj = ed.objId; U.selSeat = null; }
+  else if(mode === "blank"){ U.selObj = null; U.selSeat = null; }
+  render();
+}
+document.addEventListener("pointerdown", edDown);
+document.addEventListener("pointermove", edMove, { passive:false });
+document.addEventListener("pointerup", edUp);
+
+/* ================================================================
+   Wiring and boot
+================================================================ */
+$("backBtn").addEventListener("click", () => {
+  if(U.view === "editor"){ leaveEditor(); return; }
+  U.view = "home"; U.pick = null; U.pairing = null; U.multi = new Set(); U.panelOpen = false; render();
+});
+$("gearBtn").addEventListener("click", () => toggleMenu("gearMenu"));
+$("undoBtn").addEventListener("click", undo);
+$("redoBtn").addEventListener("click", redo);
+$("restoreFile").addEventListener("change", e => { if(e.target.files && e.target.files[0]) handleRestoreFile(e.target.files[0]); });
+
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){
+    hideCtx(); closeMenus();
+    if(!$("modalWrap").classList.contains("hidden")){ closeModal(); return; }
+    if(U.panelOpen && innerWidth <= 860){ closeRosterPanel(); return; }
+    if(U.view === "class"){ if(U.pairing){ U.pairing = null; render(); } else if(U.pick) clearPick(); }
+    if(U.view === "editor" && (U.selObj || U.selSeat)){ U.selObj = null; U.selSeat = null; render(); }
+    return;
+  }
+  const inField = e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable);
+  if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z"){
+    if(inField) return;
+    e.preventDefault();
+    if(e.shiftKey) redo(); else undo();
+  }
+  if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "y"){
+    if(inField) return;
+    e.preventDefault(); redo();
+  }
+});
+
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if(U.view !== "home") render(); }, 140);
+});
+
+function boot(){
+  loadState();
+  S.rooms.forEach(r => r.objects.forEach(o => o.seats.forEach(s => {
+    if(s.offsetX < -46 || s.offsetX > o.w + 46 || s.offsetY < -46 || s.offsetY > o.h + 46){
+      s.offsetX = clamp(s.offsetX, -46, o.w + 46);
+      s.offsetY = clamp(s.offsetY, -46, o.h + 46);
+      s.custom = true;
+    }
+  })));
+  render();
+}
+window.App = { get state(){ return S; }, get U(){ return U; }, mutate, render, placeStudent, unseatStudent,
+  autoSeat, undo, redo, buildPrintHTML, computeWarnings, addStudents, openClass };
+boot();
+</script>
+</body>
+</html>
