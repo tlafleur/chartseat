@@ -214,6 +214,18 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
   #classTools .spacer{display:none;}
   #seatCount{margin-left:auto;}
 }
+/* Wrapped toolbar rows were hugging the right edge and leaving ragged gaps on the
+   left. Below the tablet breakpoint, pack them from the left and drop the ambient
+   bits that aren't worth a whole row on a small screen. */
+@media (max-width:860px){
+  .toolActions{justify-content:flex-start;}
+  #lastPrinted{display:none;}
+  #clearOutBtn .lbl-wide{display:none;}
+}
+/* The black count is signal enough — a second yellow button here would compete
+   with "Seat everyone", which is the thing that actually fixes it. */
+#panelToggle.needsseat{font-weight:700;}
+.pbadge{background:var(--ink); color:#fff; font:700 11px/16px var(--mono); padding:0 6px; margin-left:2px;}
 .warnpill{background:var(--pink); font-weight:700;}
 .warnpill:hover{background:var(--pink);}
 
@@ -234,7 +246,8 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 .robj{position:absolute; border-radius:0;}
 .robj .rlabel{position:absolute; left:4px; bottom:calc(100% + 3px); background:var(--ink); color:#fff;
   padding:0 8px; font:700 12px/20px var(--mono); letter-spacing:.06em; text-transform:uppercase;
-  pointer-events:none; white-space:nowrap;}
+  white-space:nowrap; cursor:grab;}
+.robj.prop .rlabel{cursor:inherit;}
 .robj.ellipse{border-radius:50%;}
 .robj.prop{background:#EDEAE0; border:var(--bw-thin) dashed var(--ink);}
 .robj.prop .rlabel{left:0; right:0; top:50%; bottom:auto; transform:translateY(-50%); text-align:center;
@@ -279,20 +292,24 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 #lastPrinted{font:400 11.5px/1 var(--mono); letter-spacing:.03em; white-space:nowrap; color:var(--ink-faint);}
 
 /* not-seated strip — a loud zone, because "3 kids have no chair" is the thing to notice */
-#benchBar{border-top:var(--bw) solid var(--ink); background:var(--yellow);
-  padding:10px 14px 12px; flex:none; z-index:5; max-height:31vh; overflow:auto;}
-#benchBar .bhead{font:700 13.5px/1.3 var(--ui); margin-bottom:9px;
-  display:flex; gap:9px; align-items:center; flex-wrap:wrap;}
-#benchBar .bhead .cta{font-weight:400; font-size:12.5px; color:var(--ink);}
-#benchDrop{display:flex; flex-wrap:wrap; gap:9px;}
-#benchDrop .benchseat{width:82px; height:50px;}
+/* Lives at the top of the students panel: the queue of kids without a chair,
+   and the place you drag someone to take them out of one. */
+#benchBar{border-bottom:var(--bw) solid var(--ink); background:#fff;
+  padding:11px 12px 12px; flex:none; z-index:5; max-height:36vh; overflow:auto;}
+#benchBar.needs{background:var(--yellow);}
+#benchBar .bhead{font:700 13px/1 var(--ui); margin-bottom:10px;
+  display:flex; gap:8px; align-items:center;}
+#benchBar .bct{font:700 11px/18px var(--mono); background:var(--ink); color:#fff; padding:0 7px;}
+#benchBar .bcta{font-size:12px; line-height:1.4; margin-top:9px;}
+#benchDrop{display:flex; flex-wrap:wrap; gap:8px;}
+#benchDrop .benchseat{width:88px; height:50px;}
 #benchDrop .benchseat .scard{box-shadow:var(--sh-xs);}
 #benchDrop .benchseat .scard .n1{font-size:13px;}
 #benchDrop .benchseat .scard .n2{font-size:10px;}
-#benchBar.droptarget{background:var(--yellow); outline:var(--bw) dashed var(--ink); outline-offset:-6px;}
-#benchBar .allseated{background:var(--green); border:var(--bw-thin) solid var(--ink);
-  padding:7px 11px; font:600 13.5px/1.3 var(--ui); display:inline-flex; align-items:center; gap:8px;}
-#benchBar .allseated .muted{color:var(--ink); font-weight:400;}
+#benchBar.droptarget{background:var(--yellow); outline:var(--bw) dashed var(--ink); outline-offset:-5px;}
+#benchBar .allseated{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
+  font:600 13px/1.3 var(--ui);}
+#benchBar .allseated .muted{font-weight:400; font-size:12px; color:var(--ink-soft);}
 
 /* coach / first-run panel over the chart */
 #coach{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:14;
@@ -322,6 +339,7 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 /* ---- students panel ---- */
 #roster{width:326px; flex:none; border-left:var(--bw) solid var(--ink); background:#fff;
   display:flex; flex-direction:column; min-height:0;}
+#rosterMain{flex:1; min-height:0; display:flex; flex-direction:column;}
 #roster .rhead{padding:13px 13px 12px; border-bottom:var(--bw) solid var(--ink); flex:none;}
 #roster .rtitle{display:flex; align-items:center; gap:8px; margin-bottom:10px;}
 #roster .rtitle h3{font-size:18px;}
@@ -365,9 +383,18 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
   align-items:center; flex:none;}
 #rosterFoot .btn{font-size:12.5px;}
 #notesDock{border-top:var(--bw) solid var(--ink); background:var(--paper); flex:none;}
-#notesDock .nhead{padding:9px 14px; font:600 13px/1 var(--ui); cursor:pointer;
-  display:flex; align-items:center; gap:7px;}
+#notesDock.has{background:var(--yellow);}
+#notesDock .nhead{padding:10px 13px; font:600 13px/1.3 var(--ui); cursor:pointer;
+  display:flex; align-items:baseline; gap:7px;}
 #notesDock .nhead:hover{background:var(--yellow);}
+#notesDock.has .nhead:hover{background:#ffdc6b;}
+#notesDock .ntri{flex:none; width:.75em;}
+#notesDock .ntl{flex:none;}
+#notesDock .nprev{flex:1; min-width:0; font-weight:400; font-size:12.5px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#notesDock .nempty{flex:1; min-width:0; font-weight:400; font-size:12.5px; color:var(--ink-faint);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#notesDock.has textarea{background:transparent;}
 #notesDock textarea{width:100%; border:none; box-shadow:none; background:transparent; resize:vertical;
   min-height:62px; max-height:180px; padding:0 14px 11px; font:14px/1.55 var(--body); color:var(--ink); outline:none;}
 #notesDock textarea:focus{transform:none; box-shadow:none;}
@@ -401,6 +428,7 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
   font-size:13.5px; font-weight:500; flex:none; display:flex; gap:9px; align-items:center;}
 .robj.editable{cursor:grab; touch-action:none;}
 #classView .robj{cursor:grab; touch-action:none;}
+#classView .seat.empty{touch-action:none; cursor:grab;}
 .robj.selectedObj{outline:4px solid var(--ink); outline-offset:4px;}
 .robj.nudging{outline:3px dashed var(--ink); outline-offset:4px;}
 .handle{position:absolute; width:24px; height:24px; margin:-12px 0 0 -12px; background:var(--yellow);
@@ -469,8 +497,14 @@ kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
   border:var(--bw-thin) solid var(--ink); padding:12px; margin-top:12px; font-size:14px;}
 .rulebuilder select{padding:7px 9px;}
 
-#toasts{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:400; display:flex;
-  flex-direction:column; gap:9px; align-items:center; width:min(580px,92vw);}
+/* Bottom-centre put every confirmation in the one place she was never looking.
+   These now drop in just under the toolbar that triggered them. */
+#toasts{position:fixed; top:var(--toast-top,86px); left:var(--toast-left,50%); transform:translateX(-50%); z-index:400;
+  display:flex; flex-direction:column; gap:9px; align-items:center; width:min(580px,92vw);
+  pointer-events:none;}
+#toasts > *{pointer-events:auto;}
+@keyframes toastIn{from{opacity:0; transform:translateY(-10px);} to{opacity:1; transform:none;}}
+.toast{animation:toastIn .14s ease-out;}
 .toast{background:var(--ink); color:#fff; border:var(--bw) solid var(--ink); box-shadow:var(--sh);
   padding:12px 14px 12px 17px; display:flex; gap:12px; align-items:center; font-size:14.5px; width:100%;}
 .toast .grow{flex:1;}
@@ -521,8 +555,10 @@ kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
     overflow:hidden; text-overflow:ellipsis; letter-spacing:-.01em;}
   .pSeat .pn2{font-weight:500; line-height:1.05; color:#444; white-space:nowrap; max-width:100%;
     overflow:hidden; text-overflow:ellipsis;}
+  .pSeat .pseatno{font:700 13px/1 var(--mono); color:#9a9a9a;}
   .pSeat .pmeta{font-size:7.5px; line-height:1.15; color:#444; margin-top:1px; max-width:100%; overflow:hidden;}
   .pSeat.pOut .pn1,.pSeat.pOut .pn2{text-decoration:line-through; color:#666;}
+  .pFoot .fOut{text-decoration:line-through; color:#666;}
   .pFoot{position:absolute; left:0; right:0; bottom:0; font-size:11.5px; padding:5px 4px 0;
     border-top:2px solid #000;}
 }
@@ -579,13 +615,14 @@ kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
         <button id="editRoomBtn" class="btn" onclick="openEditorFromClass()" title="Move tables and change how many seats there are"><span class="ic">✎</span> <span class="lbl">Edit this room</span></button>
         <div id="coach" class="hidden"></div>
         <div id="pairBar" class="hidden"></div>
-        <div id="benchBar"></div>
+      </div>
+      <div id="roster">
+        <div id="rosterMain"></div>
         <div id="notesDock">
           <div class="nhead" id="notesHead"></div>
-          <textarea id="classNotesArea" class="hidden" placeholder="Anything you want to remember — kiln day, sub plans, who needs a partner." rows="2"></textarea>
+          <textarea id="classNotesArea" class="hidden" placeholder="Kiln day, sub plans, who needs a partner." rows="2"></textarea>
         </div>
       </div>
-      <div id="roster"></div>
     </div>
   </div>
 
@@ -752,14 +789,20 @@ function makeSampleClass(room){
   return cls;
 }
 function seedState(){
-  const blue   = makeTable("Blue",   "#74B9FF", 300,  46, 470, 74, "row", 5, ["5","4","3","2","1"]);
-  const green  = makeTable("Green",  "#88D498",  96, 190,  84, 380, "row", 5, ["1","2","3","4","5"]);
-  const yellow = makeTable("Yellow", "#FFD23F", 388, 210,  84, 380, "row", 5, ["1","2","3","4","5"]);
-  const orange = makeTable("Orange", "#FFA552", 574, 210,  84, 380, "row", 5, ["1","2","3","4","5"]);
-  const red    = makeTable("Red",    "#FF6B6B", 812, 180, 190, 330, "grid", 8, ["7","8","6","4","5","3","1","2"]);
+  /* Traced from the paper template she was filling in by hand: Purple against the
+     left wall, Blue across the top, three columns of five, and Red's 2-wide grid at
+     the far right. Seat numbers are hers, including Blue counting down 5→1. */
+  /* The paper strip is narrower than this, but a chair is a fixed size on screen —
+     better a slightly wider Purple than name cards hanging off both edges. */
+  const purple = makeTable("Purple", "#B8A9FA",  15,  40,  86, 173, "row", 2, ["1","2"]);
+  const blue   = makeTable("Blue",   "#74B9FF", 118,  40, 366,  85, "row", 5, ["5","4","3","2","1"]);
+  const green  = makeTable("Green",  "#88D498", 490,  48,  95, 400, "row", 5, ["1","2","3","4","5"]);
+  const yellow = makeTable("Yellow", "#FFD23F", 637,  48,  95, 400, "row", 5, ["1","2","3","4","5"]);
+  const orange = makeTable("Orange", "#FFA552", 782,  40,  95, 400, "row", 5, ["1","2","3","4","5"]);
+  const red    = makeTable("Red",    "#FF6B6B", 905, 115, 190, 300, "grid", 8, ["7","8","6","4","5","3","1","2"]);
   const rug    = { id:uid(), kind:"prop", label:"Rug", color:"#CFCBBE", shape:"rect",
-    x:130, y:612, w:420, h:64, rotation:0, seatArrangement:"row", seatCount:0, seats:[] };
-  const room = { id:uid(), name:"Art room", objects:[blue, green, yellow, orange, red, rug] };
+    x:110, y:228, w:305, h:205, rotation:0, seatArrangement:"row", seatCount:0, seats:[] };
+  const room = { id:uid(), name:"Art room", objects:[purple, blue, green, yellow, orange, red, rug] };
   return {
     schemaVersion:2, showWelcome:true, nameMode:"firstLast", rosterMode:"table",
     lastBackupAt:null,
@@ -1133,7 +1176,7 @@ function restoreChart(vid){
 }
 function saveBackup(){
   /* stamp first, so the timestamp travels inside the backup file itself */
-  mutate("Save a backup file", () => { S.lastBackupAt = Date.now(); });
+  S.lastBackupAt = Date.now(); persist(); render();   /* not an undoable change */
   const d = new Date(), pad = n => String(n).padStart(2,"0");
   const fname = `chartseat-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
   const blob = new Blob([JSON.stringify(S, null, 1)], { type:"application/octet-stream" });
@@ -1266,6 +1309,7 @@ function render(){
   }
   setSaveState();
   renderBackupBar();
+  positionToasts();
 
   if(fid){
     const el = $(fid);
@@ -1563,10 +1607,10 @@ function renderClassView(){
   curWarnings = computeWarnings(cls);
   renderClassTools(cls);
   renderChart(cls);
-  renderBench(cls);
   renderCoach(cls);
-  renderNotes(cls);
   renderRoster(cls);
+  renderBench(cls);      /* after renderRoster — it rebuilds the panel markup */
+  renderNotes(cls);
   renderPickBar(cls);
   renderPairBar(cls);
   $("rosterScrim").classList.toggle("hidden", !U.panelOpen || window.innerWidth > 860);
@@ -1576,6 +1620,10 @@ function renderClassView(){
 function renderClassTools(cls){
   const room = roomById(cls.roomId);
   const n = liveStudents(cls).length, seats = seatTotal(room);
+  /* On a phone the students panel is a slide-over, so the "needs a seat" count
+     has to survive on the button that opens it. */
+  const placed = new Set(Object.values(cls.seating));
+  const unseated = liveStudents(cls).filter(s => !placed.has(s.id)).length;
   const w = curWarnings.list.length;
   const outCount = cls.students.filter(s => !s.hidden && s.outToday).length;
   const short = n > seats;
@@ -1590,7 +1638,7 @@ function renderClassTools(cls){
     </select>` : ""}
     <div class="spacer"></div>
     <div class="toolActions">
-    ${outCount ? `<button class="btn small" id="clearOutBtn" title="They all keep their seats — this just un-greys them">${plural(outCount,"student")} out today · all back</button>` : ""}
+    ${outCount ? `<button class="btn small" id="clearOutBtn" title="They all keep their seats — this just un-greys them">${plural(outCount,"student")} out<span class="lbl-wide"> today · all back</span></button>` : ""}
     ${w ? `<div class="anchor">
       <button class="btn warnpill" id="warnBtn" title="See everything worth a look">⚠ ${plural(w,"thing")} to check</button>
       <div class="menu hidden" id="warnMenu" style="width:min(380px,92vw); max-height:60vh; overflow:auto;">
@@ -1608,7 +1656,8 @@ function renderClassTools(cls){
       </div>
     </div>
     <button class="btn" onclick="openSavedCharts()">Saved charts</button>
-    <button class="btn" id="panelToggle" onclick="toggleRosterPanel()">Students</button>
+    <button class="btn ${unseated ? "needsseat" : ""}" id="panelToggle" onclick="toggleRosterPanel()"
+      >Students${unseated ? `<span class="pbadge">${unseated}</span>` : ""}</button>
     <button class="btn inverted" onclick="openPrint()">Print…</button>
     </div>
   `;
@@ -1713,7 +1762,7 @@ function renderChart(cls){
     const stId = cls.seating[seat.id];
     const st = stId ? studentById(cls, stId) : null;
     const warns = curWarnings.bySeat[seat.id];
-    html += `<div class="seat ${st?"":"empty"} ${warns?"warnseat":""}" data-seat-id="${seat.id}"
+    html += `<div class="seat ${st?"":"empty"} ${warns?"warnseat":""}" data-seat-id="${seat.id}" data-seat-obj="${obj.id}"
         style="left:${gx}px; top:${gy}px;"
         title="${esc(obj.label)} ${esc(seat.label)}${warns ? " — " + esc(warns.join(" ")) : ""}">
       ${st ? cardHTML(cls, st, { accent: obj.color }) : ""}
@@ -1734,20 +1783,23 @@ function renderChart(cls){
 }
 
 function renderBench(cls){
+  const bar = $("benchBar");
+  if(!bar) return;
   const seated = new Set(Object.values(cls.seating));
   const out = liveStudents(cls).filter(s => !seated.has(s.id));
-  const bar = $("benchBar");
+  if(!cls.students.length){ bar.classList.add("hidden"); return; }
+  bar.classList.remove("hidden");
   if(!out.length){
-    if(!cls.students.length){ bar.classList.add("hidden"); return; }
-    bar.classList.remove("hidden");
-    bar.innerHTML = `<div class="allseated">✓ Everyone has a seat. <span class="muted">Drag a name down here to take someone out of their seat.</span></div>`;
+    bar.classList.remove("needs");
+    bar.innerHTML = `<div class="allseated">✓ Everyone has a seat
+      <span class="muted">Drag a name here to take someone out of their chair.</span></div>`;
     return;
   }
-  bar.classList.remove("hidden");
+  bar.classList.add("needs");
   bar.innerHTML = `
-    <div class="bhead">${plural(out.length,"student")} still ${out.length===1?"needs":"need"} a seat
-      <span class="cta">Drag them onto a seat, or press “Seat everyone”.</span></div>
-    <div id="benchDrop">${out.map(st => `<div class="benchseat">${cardHTML(cls, st)}</div>`).join("")}</div>`;
+    <div class="bhead">Needs a seat <span class="bct">${out.length}</span></div>
+    <div id="benchDrop">${out.map(st => `<div class="benchseat">${cardHTML(cls, st)}</div>`).join("")}</div>
+    <div class="bcta">Drag onto a chair, or press “Seat everyone”.</div>`;
   fitCards(bar);
 }
 
@@ -1769,7 +1821,12 @@ function renderCoach(cls){
 function renderNotes(cls){
   const head = $("notesHead"), area = $("classNotesArea");
   const has = (cls.notes || "").trim().length;
-  head.innerHTML = `<span>${U.notesOpen ? "▾" : "▸"}</span> Notes for this class ${has && !U.notesOpen ? `<span class="muted" style="font-weight:400">— ${esc(cls.notes.trim().slice(0,60))}${cls.notes.trim().length>60?"…":""}</span>` : ""}`;
+  head.innerHTML = `<span class="ntri">${U.notesOpen ? "▾" : "▸"}</span><span class="ntl">Notes</span>${
+    U.notesOpen ? "" : (has
+      ? `<span class="nprev">${esc(cls.notes.trim().slice(0,52))}${cls.notes.trim().length>52?"…":""}</span>`
+      : `<span class="nempty">Kiln day, sub plans, anything</span>`)}`;
+  /* A note you can't see is a note you forgot you wrote. */
+  $("notesDock").classList.toggle("has", !!has);
   area.classList.toggle("hidden", !U.notesOpen);
   if(!head.dataset.wired){
     head.dataset.wired = "1";
@@ -1874,7 +1931,7 @@ function makePair(type, aId, bId){ U.pairing = { type, a:aId }; finishPair(bId);
    Students panel
 ================================================================ */
 function renderRoster(cls){
-  const r = $("roster"), n = U.multi.size;
+  const r = $("rosterMain"), n = U.multi.size;
   const hiddenCount = cls.students.filter(s => s.hidden).length;
   r.innerHTML = `
     <div class="rhead">
@@ -1893,6 +1950,7 @@ function renderRoster(cls){
       ${cls.students.length > 8 ? `<input type="search" id="rosterSearch" placeholder="Find a student" value="${esc(U.search)}" aria-label="Find a student">` : ""}
     </div>
     <div id="selectBar" class="${n ? "" : "hidden"}"></div>
+    <div id="benchBar"></div>
     <div id="rosterList"></div>
     <div id="rulesBlock"></div>
     <div id="rosterFoot">
@@ -1980,11 +2038,12 @@ function renderRosterList(cls){
   const wrap = (color, inner) => `<div class="rgwrap" style="border-left-color:${color}">${inner}</div>`;
 
   const live = cls.students.filter(s => !s.hidden);
-  let html = "", shown = 0;
+  let html = "", shown = 0, outMatched = 0;
 
   if(mode === "table" && room){
-    const out = live.filter(s => !seatOf[s.id] && match(s)).sort(byName);
-    if(out.length){ html += wrap("var(--orange)", head("No seat yet","var(--orange)",out.length) + out.map(row).join("")); shown += out.length; }
+    /* Unseated students live in the "Needs a seat" zone above, so they aren't
+       repeated here — and nothing borrows a table's colour to mean "no table". */
+    outMatched = live.filter(s => !seatOf[s.id] && match(s)).length;
     room.objects.filter(o => o.kind === "table").forEach(o => {
       const kids = o.seats
         .map(seat => ({ seat, g: seatGlobal(o, seat), st: cls.seating[seat.id] ? studentById(cls, cls.seating[seat.id]) : null }))
@@ -2006,8 +2065,12 @@ function renderRosterList(cls){
     if(hid.length){ html += wrap("#c9c2b2", head("Hidden","#c9c2b2",hid.length) + hid.map(row).join("")); shown += hid.length; }
   }
 
-  list.innerHTML = shown ? html : `<div style="padding:18px 14px;color:var(--ink-soft);font-size:14px">${
-    q ? "Nobody matches that." : "No students yet. Type a name above and press Enter, or paste your whole list."}</div>`;
+  /* Unseated students sit in the zone above, not in this list — so an empty list
+     doesn't always mean "nothing found". Say which it is. */
+  const emptyMsg = outMatched
+    ? `Everyone matching is up in “Needs a seat”.`
+    : (q ? "Nobody matches that." : "No students yet. Type a name above and press Enter, or paste your whole list.");
+  list.innerHTML = shown ? html : `<div style="padding:18px 14px;color:var(--ink-soft);font-size:14px">${emptyMsg}</div>`;
 
   list.querySelectorAll("[data-roster-check]").forEach(cb => cb.addEventListener("click", e => {
     e.stopPropagation();
@@ -2151,8 +2214,12 @@ function openCtxMenu(x, y, studentId){
 /* ================================================================
    Dragging and tapping in the class view
 ================================================================ */
-const drag = { active:false, moved:false, id:null, pid:null, startX:0, startY:0, srcCard:null, fromRoster:false };
-const tdrag = { active:false, toldShared:false };
+const drag = { active:false, moved:false, id:null, pid:null, startX:0, startY:0,
+               lastX:0, lastY:0, srcCard:null, fromRoster:false };
+window.addEventListener("blur", () => {
+  if(drag.active) classPointerCancel({ pointerId: drag.pid });
+});
+const tdrag = { active:false, toldShared:false, viaSeat:false };
 
 function classPointerDown(e){
   if(U.view !== "class") return;
@@ -2163,19 +2230,33 @@ function classPointerDown(e){
   const rowEl = card ? null : e.target.closest("[data-roster-row]");
 
   if(!card && !rowEl){
-    const tbl = e.target.closest("[data-table-id]");
-    if(tbl && !e.target.closest(".tshuffle") && !e.target.closest("[data-seat-id]")){
+    /* Seats are positioned siblings of the table, not children, so closest() from an
+       empty chair finds nothing — which is why pressing the middle of a table did
+       nothing at all. Hop to the table the chair belongs to. */
+    let tbl = e.target.closest("[data-table-id]");
+    const onSeat = e.target.closest("[data-seat-obj]");
+    if(!tbl && onSeat) tbl = document.querySelector(`#stage [data-table-id="${onSeat.dataset.seatObj}"]`);
+    if(tbl && !e.target.closest(".tshuffle")){
       const cls = curClass(); if(!cls) return;
       const room = roomById(cls.roomId); if(!room) return;
       const o = room.objects.find(x => x.id === tbl.dataset.tableId); if(!o) return;
       Object.assign(tdrag, { active:true, moved:false, pid:e.pointerId, objId:o.id, el:tbl,
-        startX:e.clientX, startY:e.clientY, orig:{ x:o.x, y:o.y } });
+        startX:e.clientX, startY:e.clientY, orig:{ x:o.x, y:o.y },
+        /* Pressing an empty chair still means "seat the picked student here" if she
+           doesn't drag, so remember where this started and stay out of the way. */
+        viaSeat: !!onSeat });
       tdrag.seatEls = o.seats.map(s => {
         const el = document.querySelector(`#stage [data-seat-id="${s.id}"]`);
         return el ? { el, left:parseFloat(el.style.left), top:parseFloat(el.style.top) } : null;
       }).filter(Boolean);
-      try{ tbl.setPointerCapture(e.pointerId); }catch(err){}
-      e.preventDefault();
+      /* Only claim the gesture on bare table surface. Capturing the pointer to the
+         table would retarget the follow-up click away from the chair, and that click
+         is how you seat whoever is picked. The move/up handlers are on document, so
+         the drag works fine without capture either way. */
+      if(!onSeat){
+        try{ tbl.setPointerCapture(e.pointerId); }catch(err){}
+        if(e.cancelable) e.preventDefault();
+      }
     }
     return;
   }
@@ -2185,7 +2266,12 @@ function classPointerDown(e){
   drag.srcCard = card || rowEl;
   drag.pid = e.pointerId;
   drag.startX = e.clientX; drag.startY = e.clientY;
+  drag.lastX = e.clientX; drag.lastY = e.clientY;
   try{ drag.srcCard.setPointerCapture(e.pointerId); }catch(err){}
+  /* Cards are dragged, never clicked — their selection happens on pointerup — so
+     claiming the gesture here is safe and stops WebKit starting a native drag.
+     Roster rows DO rely on a real click event, so leave those alone. */
+  if(card && e.cancelable) e.preventDefault();
 }
 function classPointerMove(e){
   if(!drag.active || e.pointerId !== drag.pid) return;
@@ -2200,6 +2286,7 @@ function classPointerMove(e){
     drag.srcCard.classList.add("drag-src");
     applyGlow(cls, drag.id);
   }
+  drag.lastX = e.clientX; drag.lastY = e.clientY;
   if(drag.moved){
     const g = $("ghost");
     g.style.left = e.clientX + "px";
@@ -2250,6 +2337,13 @@ function classPointerUp(e){
   U.pick = (U.pick === id) ? null : id;
   render();
 }
+/* Safari cancels pointers far more readily than Chrome — a stray gesture, a
+   scroll guess, a native drag starting. Treat a cancel as "she let go here",
+   so the card still lands instead of silently evaporating. */
+function classPointerCancel(e){
+  if(!drag.active || e.pointerId !== drag.pid) return;
+  classPointerUp({ pointerId: drag.pid, clientX: drag.lastX, clientY: drag.lastY });
+}
 function classSeatClick(e){
   if(U.view !== "class") return;
   const seatEl = e.target.closest("[data-seat-id]");
@@ -2292,7 +2386,7 @@ function tableUp(e){
     } else render();
     return;
   }
-  openTableMenu(o, e.clientX, e.clientY);
+  if(!tdrag.viaSeat) openTableMenu(o, e.clientX, e.clientY);
 }
 function openTableMenu(o, x, y){
   const cls = curClass();
@@ -2305,11 +2399,17 @@ function openTableMenu(o, x, y){
   m.style.top  = Math.min(y, innerHeight - 130) + "px";
   show("ctxMenu");
 }
+/* A native drag starting underneath us is the thing that cancels our pointer. */
+document.addEventListener("dragstart", e => {
+  if(e.target.closest(".scard, [data-roster-row], [data-seat-id]")) e.preventDefault();
+});
 document.addEventListener("pointerdown", classPointerDown);
 document.addEventListener("pointermove", classPointerMove, { passive:false });
 document.addEventListener("pointerup", classPointerUp);
+document.addEventListener("pointercancel", classPointerCancel);
 document.addEventListener("pointermove", tableMove, { passive:false });
 document.addEventListener("pointerup", tableUp);
+document.addEventListener("pointercancel", tableUp);
 document.addEventListener("pointercancel", () => {
   drag.active = false; tdrag.active = false; hide("ghost");
   document.querySelectorAll(".droptarget").forEach(el => el.classList.remove("droptarget"));
@@ -2534,7 +2634,9 @@ function openPrint(){
     U.printOpts = { names:document.querySelector("input[name=pn]:checked").value,
       notes:$("pNotes").checked, tags:$("pTags").checked, blank:$("pBlank").checked, list:$("pList").checked };
     closeModal();
-    mutate("Print this chart", () => { cls.lastPrintedAt = Date.now(); });
+    /* A print stamp isn't a change you'd want to take back, and "Undone: print this
+       chart" reads like it un-printed something. Save it outside the undo stack. */
+    cls.lastPrintedAt = Date.now(); persist(); render();
     $("printRoot").innerHTML = buildPrintHTML(cls, U.printOpts);
     window.print();
   });
@@ -2556,8 +2658,14 @@ function buildPrintHTML(cls, opts){
   if(out.length) footLines.push("<b>No seat:</b> " + esc(out.map(s => s.name).join(", ")));
   if(opts.list && !opts.blank){
     room.objects.filter(o => o.kind === "table").forEach(o => {
-      const names = o.seats.map(s => { const id = cls.seating[s.id]; const st = id && studentById(cls,id); return st ? st.name : null; }).filter(Boolean);
-      if(names.length) footLines.push(`<b>${esc(o.label)}:</b> ${esc(names.join(", "))}`);
+      /* This list is for taking attendance, so an out-today student has to be
+         marked here too — not just on the seat above. */
+      const names = o.seats.map(s => {
+        const id = cls.seating[s.id]; const st = id && studentById(cls,id);
+        if(!st) return null;
+        return st.outToday ? `<span class="fOut">${esc(st.name)}</span>` : esc(st.name);
+      }).filter(Boolean);
+      if(names.length) footLines.push(`<b>${esc(o.label)}:</b> ${names.join(", ")}`);
     });
   }
   const footH = footLines.length ? 16 + footLines.length * 13 : 4;
@@ -2587,6 +2695,10 @@ function buildPrintHTML(cls, opts){
       if(opts.tags && st.tagIds.length) meta.push(st.tagIds.map(t => tagById(t)).filter(Boolean).map(t => t.name).join(", "));
       if(opts.notes && st.notes) meta.push(st.notes.length > 30 ? st.notes.slice(0,29) + "…" : st.notes);
       if(meta.length) inner += `<span class="pmeta">${esc(meta.join(" · "))}</span>`;
+    } else if(seat.label){
+      /* Her paper template prints the chair number in every seat — keep that, so a
+         blank chart is something she can fill in by hand exactly as before. */
+      inner = `<span class="pseatno">${esc(seat.label)}</span>`;
     }
     stage += `<div class="pSeat${st && st.outToday ? " pOut" : ""}" style="left:${gx}px; top:${gy}px;">${inner}</div>`;
   });
@@ -2995,9 +3107,24 @@ function heavyDisplayAvailable(){
   c.font = '400 48px "Archivo Black","Arial Black",system-ui,sans-serif';
   return Math.abs(c.measureText(s).width - plain) > 0.5;
 }
+/* Toasts are fixed, but "just below the toolbar" moves: the toolbar wraps on
+   narrow screens and the editor has its own hint bar. Measure it each render. */
+function positionToasts(){
+  let y = 0;
+  for(const id of ["editorHint","classTools","topbar"]){
+    const el = $(id);
+    if(el && el.offsetParent !== null){ y = el.getBoundingClientRect().bottom; break; }
+  }
+  document.documentElement.style.setProperty("--toast-top", Math.max(y + 12, 12) + "px");
+  /* Centre over the chart, not the window — otherwise it lands on "Edit this room". */
+  const col = $("canvasCol");
+  const over = col && col.offsetParent !== null && col.clientWidth > 420 ? col.getBoundingClientRect() : null;
+  document.documentElement.style.setProperty("--toast-left", over ? (over.left + over.width / 2) + "px" : "50%");
+}
 let resizeTimer = null;
 window.addEventListener("resize", () => {
   clearTimeout(resizeTimer);
+  positionToasts();
   resizeTimer = setTimeout(() => { if(U.view !== "home") render(); }, 140);
 });
 
