@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Seating Charts</title>
+<title>ChartSeat</title>
 <meta name="theme-color" content="#FFD23F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
 /* ============================================================
-   SEATING CHARTS — neubrutalist theme
+   CHARTSEAT — neubrutalist theme
    Grammar: black outline + flat fill + hard offset shadow + zero radius.
    Loud in the chrome (bar, buttons, cards, empty states).
    Calm on the chart itself, where 8px names have to stay readable.
@@ -135,7 +135,7 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 #saveState{font:400 11px/1 var(--mono); letter-spacing:.05em; text-transform:uppercase;
   color:var(--ink); margin-left:auto; transition:opacity .5s; white-space:nowrap;}
 #saveState.warn{background:var(--ink); color:var(--yellow); padding:4px 8px; opacity:1 !important;}
-#storageBanner{background:var(--pink); color:var(--ink); border-bottom:var(--bw) solid var(--ink);
+#storageBanner,#backupBar{background:var(--pink); color:var(--ink); border-bottom:var(--bw) solid var(--ink);
   padding:11px 16px; font-size:14px; font-weight:500;
   display:flex; gap:12px; align-items:center; flex-wrap:wrap; flex:none;}
 
@@ -274,6 +274,9 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 .scard.glow-red{outline:3px solid var(--alert); outline-offset:2px;}
 .scard.glow-green{outline:3px solid var(--ok); outline-offset:2px;}
 .scard.drag-src{opacity:.25;}
+/* out today — the seat is theirs, the kid just isn't in it */
+.scard.outtoday{opacity:.45; filter:grayscale(1);}
+#lastPrinted{font:400 11.5px/1 var(--mono); letter-spacing:.03em; white-space:nowrap; color:var(--ink-faint);}
 
 /* not-seated strip — a loud zone, because "3 kids have no chair" is the thing to notice */
 #benchBar{border-top:var(--bw) solid var(--ink); background:var(--yellow);
@@ -494,7 +497,7 @@ kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
 @media print{
   @page{size:letter landscape; margin:0.3in;}
   body{background:#fff;}
-  #app,#toasts,#ghost,#ctxMenu,#modalWrap,#storageBanner,#pickBar,#rosterScrim{display:none !important;}
+  #app,#toasts,#ghost,#ctxMenu,#modalWrap,#storageBanner,#backupBar,#pickBar,#rosterScrim{display:none !important;}
   #printRoot{display:block !important;}
   .pPage{width:10.4in; height:7.4in; position:relative; overflow:hidden; page-break-after:avoid;}
   .pHead{display:flex; gap:26px; align-items:baseline; font-size:15px; padding:0 4px 9px;}
@@ -519,6 +522,7 @@ kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
   .pSeat .pn2{font-weight:500; line-height:1.05; color:#444; white-space:nowrap; max-width:100%;
     overflow:hidden; text-overflow:ellipsis;}
   .pSeat .pmeta{font-size:7.5px; line-height:1.15; color:#444; margin-top:1px; max-width:100%; overflow:hidden;}
+  .pSeat.pOut .pn1,.pSeat.pOut .pn2{text-decoration:line-through; color:#666;}
   .pFoot{position:absolute; left:0; right:0; bottom:0; font-size:11.5px; padding:5px 4px 0;
     border-top:2px solid #000;}
 }
@@ -531,10 +535,15 @@ kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
     <button class="btn small" onclick="saveBackup()">Save a backup file</button>
     <button class="btn small quiet" onclick="hide('storageBanner')">Dismiss</button>
   </div>
+  <div id="backupBar" class="hidden" style="background:var(--blue)">
+    <span id="backupBarText" style="flex:1"></span>
+    <button class="btn small" onclick="saveBackup()">Save a backup file</button>
+    <button class="btn small quiet" onclick="dismissBackupBar()">Not now</button>
+  </div>
 
   <div id="topbar">
     <button class="btn quiet icon hidden" id="backBtn" title="Back to your classes" aria-label="Back to your classes">←</button>
-    <div class="brand"><span class="dots"><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i><i style="background:var(--blue)"></i></span><span>Seating Charts</span></div>
+    <div class="brand"><span class="dots"><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i><i style="background:var(--blue)"></i></span><span>ChartSeat</span></div>
     <span id="saveState"></span>
     <button class="btn quiet small" id="undoBtn" title="Undo (Ctrl+Z)"><span class="ic">↩</span> Undo</button>
     <button class="btn quiet icon" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↪</button>
@@ -623,6 +632,7 @@ function fmtDate(ts){
   return d.toLocaleDateString(undefined,{month:"short",day:"numeric"}) + " at " +
          d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
 }
+const fmtShortDate = ts => new Date(ts).toLocaleDateString(undefined,{month:"short",day:"numeric"});
 
 /* Names: first name is what a teacher reads across the room. */
 function nameParts(name){
@@ -659,7 +669,8 @@ const U = {
   view:"home", classId:null, roomId:null, returnTo:"home",
   pick:null, pairing:null, multi:new Set(), search:"",
   showHidden:false, pasteOpen:false, rulesOpen:true, notesOpen:false, panelOpen:false,
-  selObj:null, selSeat:null, warnIdx:0,
+  roomsOpen:null,   /* null = decide from how many rooms there are */
+  selObj:null, selSeat:null,
   printOpts:{ names:"chart", notes:false, tags:false, blank:false, list:false }
 };
 
@@ -729,10 +740,10 @@ function makeTable(label, color, x, y, w, h, arrangement, count, labels){
 function makeSampleClass(room){
   const names = ["Fox Alvarez","Wren Baptiste","Otter Chen","Maple Delgado","River Eastman","Juniper Farid",
                  "Robin Gallagher","Clover Haddad","Birch Iversen","Aspen Jarvis","Finch Kowalski","Hazel Lindqvist"];
-  const students = names.map(n => ({ id:uid(), name:n, notes:"", tagIds:[], hidden:false }));
+  const students = names.map(n => ({ id:uid(), name:n, notes:"", tagIds:[], hidden:false, outToday:false }));
   const cls = { id:uid(), name:"Example class", layoutNote:"", roomId: room ? room.id : null,
     notes:"This class is here so you can try things without worrying. Drag a name onto a seat, or press “Seat everyone.” Delete it whenever you like.",
-    students, seating:{}, pairRules:[], saved:[], hidden:false, sample:true };
+    students, seating:{}, pairRules:[], saved:[], hidden:false, sample:true, lastPrintedAt:null };
   if(room){
     const seatIds = allSeats(room).map(x => x.seat.id);
     students.slice(0,9).forEach((st,i) => { if(seatIds[i]) cls.seating[seatIds[i]] = st.id; });
@@ -751,6 +762,7 @@ function seedState(){
   const room = { id:uid(), name:"Art room", objects:[blue, green, yellow, orange, red, rug] };
   return {
     schemaVersion:2, showWelcome:true, nameMode:"firstLast", rosterMode:"table",
+    lastBackupAt:null,
     rooms:[room],
     tags:[{ id:uid(), name:"Chatty", color:"#FFA552" }, { id:uid(), name:"Helper", color:"#88D498" }],
     tagRules:[],
@@ -776,6 +788,7 @@ function migrate(d){
   if(typeof d.nameMode !== "string") d.nameMode = d.prefsInitials ? "initials" : "firstLast";
   if(typeof d.rosterMode !== "string") d.rosterMode = d.prefsRoster || "table";
   if(typeof d.showWelcome !== "boolean") d.showWelcome = false;
+  if(typeof d.lastBackupAt !== "number") d.lastBackupAt = null;
   d.classes.forEach(c => {
     if(!c.roomId && c.layoutId) c.roomId = c.layoutId;
     delete c.layoutId;
@@ -785,10 +798,12 @@ function migrate(d){
     if(!c.seating) c.seating = {};
     if(typeof c.hidden !== "boolean") c.hidden = !!c.archived;
     delete c.archived;
+    if(typeof c.lastPrintedAt !== "number") c.lastPrintedAt = null;
     c.students.forEach(s => {
       if(typeof s.hidden !== "boolean") s.hidden = !!s.archived;
       delete s.archived;
       if(!Array.isArray(s.tagIds)) s.tagIds = [];
+      if(typeof s.outToday !== "boolean") s.outToday = false;
     });
   });
   d.rooms.forEach(r => r.objects.forEach(o => {
@@ -1033,15 +1048,22 @@ function autoSeat(mode, tableId){
   const cls = curClass(); if(!cls) return;
   const room = roomById(cls.roomId); if(!room) return;
   const adj = adjacency(room);
-  const every = adj.seats.map(e => e.seat.id);
+  /* an out-today student keeps their seat: their chair is never a target and they're never in the pool */
+  const outSeat = sid => { const st = cls.seating[sid] ? studentById(cls, cls.seating[sid]) : null; return !!(st && st.outToday); };
+  const every = adj.seats.map(e => e.seat.id).filter(s => !outSeat(s));
   let targets, pool, label;
 
   if(mode === "fill"){
     targets = every.filter(s => !cls.seating[s]);
     const seatedIds = new Set(Object.values(cls.seating));
-    pool = liveStudents(cls).filter(s => !seatedIds.has(s.id)).map(s => s.id);
+    const waiting = liveStudents(cls).filter(s => !seatedIds.has(s.id));
+    pool = waiting.filter(s => !s.outToday).map(s => s.id);
     label = "Seat everyone";
-    if(!pool.length){ toast("Everyone already has a seat."); return; }
+    if(!pool.length){
+      toast(waiting.length ? "Everyone who's here has a seat — students marked out today were left alone."
+                           : "Everyone already has a seat.");
+      return;
+    }
     if(!targets.length){ toast("There are no empty seats. Add seats in Edit this room.", { ms:5000 }); return; }
   } else if(mode === "table"){
     targets = every.filter(s => adj.byId[s].obj.id === tableId);
@@ -1050,7 +1072,7 @@ function autoSeat(mode, tableId){
     if(pool.length < 2){ toast("Not enough people at that table to mix up."); return; }
   } else {
     targets = every.slice();
-    pool = liveStudents(cls).map(s => s.id);
+    pool = liveStudents(cls).filter(s => !s.outToday).map(s => s.id);
     label = "Mix everyone up";
     if(!pool.length){ toast("Add some students first."); return; }
   }
@@ -1110,8 +1132,10 @@ function restoreChart(vid){
   toast(`Back to “${v.name}”.`, { ms:4000, undo:true });
 }
 function saveBackup(){
+  /* stamp first, so the timestamp travels inside the backup file itself */
+  mutate("Save a backup file", () => { S.lastBackupAt = Date.now(); });
   const d = new Date(), pad = n => String(n).padStart(2,"0");
-  const fname = `seating-charts-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
+  const fname = `chartseat-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
   const blob = new Blob([JSON.stringify(S, null, 1)], { type:"application/octet-stream" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = fname;
@@ -1126,7 +1150,7 @@ function handleRestoreFile(file){
     let data = null;
     try{ data = JSON.parse(reader.result); }catch(e){}
     if(!data || !Array.isArray(data.classes)){
-      openTell("That file isn't a backup from this app, so nothing was changed. Look for a file named seating-charts-….json.");
+      openTell("That file isn't a backup from this app, so nothing was changed. Look for a file named chartseat-….json (older backups are named seating-charts-…).");
       return;
     }
     const nc = data.classes.filter(c => !c.hidden && !c.archived).length;
@@ -1139,6 +1163,31 @@ function handleRestoreFile(file){
       });
   };
   reader.readAsText(file);
+}
+
+/* A gentle nudge when a backup is overdue. Dismissing it lasts the session, not forever. */
+const BACKUP_NAG_MS = 30 * 24 * 60 * 60 * 1000;
+let backupBarDismissedMem = false;
+function backupBarDismissed(){
+  if(backupBarDismissedMem) return true;
+  try{ return sessionStorage.getItem("seatingCharts.backupNag") === "1"; }catch(e){ return false; }
+}
+function dismissBackupBar(){
+  backupBarDismissedMem = true;
+  try{ sessionStorage.setItem("seatingCharts.backupNag", "1"); }catch(e){}
+  hide("backupBar");
+}
+function renderBackupBar(){
+  const hasRealData = S.classes.some(c => !c.sample && c.students.length);
+  const due = S.lastBackupAt == null
+    ? hasRealData
+    : (Date.now() - S.lastBackupAt > BACKUP_NAG_MS);
+  const storageBannerUp = !$("storageBanner").classList.contains("hidden");
+  if(!due || storageBannerUp || backupBarDismissed()){ hide("backupBar"); return; }
+  $("backupBarText").textContent = S.lastBackupAt == null
+    ? "Your classes live only in this browser. Save a backup file once in a while, so a cleared browser can't take them with it."
+    : `It's been a while since your last backup (${fmtShortDate(S.lastBackupAt)}). Save a fresh one so your work is safe outside this browser.`;
+  show("backupBar");
 }
 
 /* ================================================================
@@ -1216,6 +1265,7 @@ function render(){
     U.view = "home"; show("homeView"); $("backBtn").classList.add("hidden"); renderHome();
   }
   setSaveState();
+  renderBackupBar();
 
   if(fid){
     const el = $(fid);
@@ -1237,6 +1287,7 @@ function classColor(id){
 function renderHome(){
   const live = S.classes.filter(c => !c.hidden);
   const hidden = S.classes.filter(c => c.hidden);
+  const roomsOpen = U.roomsOpen == null ? S.rooms.length > 1 : U.roomsOpen;
 
   const card = c => {
     const room = roomById(c.roomId);
@@ -1298,9 +1349,14 @@ function renderHome(){
     ${!S.classes.some(c => c.sample && !c.hidden) ? `<div style="margin-top:16px;text-align:center">
       <button class="btn small quiet" onclick="addSampleClass()">Show me the example class</button></div>` : ""}
 
-    <div class="sectionHead"><h2>Your rooms</h2><button class="btn" onclick="newRoom()">+ New room</button></div>
-    ${S.rooms.map(roomLine).join("") || `<div class="emptyCard"><b>No rooms yet</b>A room is where your tables and chairs are. Make one and arrange it once.</div>`}
-    <p class="foothelp">A room is the furniture: tables, seats, the sink, the rug. Most teachers only need one — every class can use the same room, so you arrange it once and all your charts follow.</p>
+    <div class="sectionHead">
+      <h2 id="roomsToggle" style="cursor:pointer" role="button" tabindex="0" aria-expanded="${roomsOpen}"
+        title="${roomsOpen ? "Click to tuck this away" : "Click to open"}"><span style="display:inline-block;width:.8em">${roomsOpen ? "▾" : "▸"}</span>Your rooms${
+        roomsOpen ? "" : ` <span class="muted" style="font:400 14px/1 var(--body);letter-spacing:0">— ${plural(S.rooms.length,"room")}</span>`}</h2>
+      <button class="btn" onclick="newRoom()">+ New room</button>
+    </div>
+    ${roomsOpen ? `${S.rooms.map(roomLine).join("") || `<div class="emptyCard"><b>No rooms yet</b>A room is where your tables and chairs are. Make one and arrange it once.</div>`}
+    <p class="foothelp">A room is the furniture: tables, seats, the sink, the rug. Most teachers only need one — every class can use the same room, so you arrange it once and all your charts follow.</p>` : ""}
   `;
 
   const wrap = $("homeWrap");
@@ -1327,6 +1383,12 @@ function renderHome(){
     e.stopPropagation();
     U.roomId = b.dataset.editRoom; U.returnTo = "home"; U.view = "editor"; U.selObj = null; render();
   }));
+  const rt = $("roomsToggle");
+  if(rt){
+    const tog = () => { U.roomsOpen = !roomsOpen; render(); };
+    rt.addEventListener("click", tog);
+    rt.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); tog(); } });
+  }
 }
 function dismissWelcome(){ S.showWelcome = false; persist(); render(); }
 function openClass(id){
@@ -1337,7 +1399,7 @@ function newClass(){
   let made = null;
   mutate("Add a class", () => {
     made = { id:uid(), name:"New class", roomId: room ? room.id : null, notes:"",
-      students:[], seating:{}, pairRules:[], saved:[], hidden:false };
+      students:[], seating:{}, pairRules:[], saved:[], hidden:false, lastPrintedAt:null };
     S.classes.push(made);
   });
   U.classId = made.id; U.view = "class"; render();
@@ -1348,9 +1410,9 @@ function copyClass(id){
   mutate("Make a copy of a class", () => {
     const copy = deep(c);
     copy.id = uid(); copy.name = c.name + " (copy)"; copy.sample = false;
-    copy.seating = {}; copy.saved = [];
+    copy.seating = {}; copy.saved = []; copy.lastPrintedAt = null;
     const map = {};
-    copy.students.forEach(s => { const n = uid(); map[s.id] = n; s.id = n; });
+    copy.students.forEach(s => { const n = uid(); map[s.id] = n; s.id = n; s.outToday = false; });
     copy.pairRules = copy.pairRules.map(r => ({ ...r, id:uid(), studentA:map[r.studentA], studentB:map[r.studentB] }))
       .filter(r => r.studentA && r.studentB);
     S.classes.push(copy);
@@ -1423,7 +1485,7 @@ function eraseEverything(){
       undoStack = []; redoStack = [];
       S = seedState(); persist();
       Object.assign(U, { view:"home", classId:null, roomId:null, pick:null, pairing:null,
-        multi:new Set(), search:"", showHidden:false, pasteOpen:false, panelOpen:false, selObj:null, selSeat:null });
+        multi:new Set(), search:"", showHidden:false, pasteOpen:false, panelOpen:false, roomsOpen:null, selObj:null, selSeat:null });
       render();
       toast("Clean slate.", { ms:4000 });
     }, true);
@@ -1480,9 +1542,9 @@ function cardHTML(cls, st, opts){
   const { n1, n2 } = cardName(cls, st);
   const tags = st.tagIds.map(t => tagById(t)).filter(Boolean);
   const fs = nameSize(n1);
-  return `<div class="scard${U.pick === st.id ? " selected" : ""}" data-student-card="${st.id}"
+  return `<div class="scard${U.pick === st.id ? " selected" : ""}${st.outToday ? " outtoday" : ""}" data-student-card="${st.id}"
       ${opts.accent ? `style="box-shadow:3px 3px 0 0 ${opts.accent}"` : ""}
-      title="${esc(st.name)}${st.notes ? " — " + esc(st.notes) : ""}">
+      title="${esc(st.name)}${st.outToday ? " — out today" : ""}${st.notes ? " — " + esc(st.notes) : ""}">
     <span class="n1" style="font-size:${fs}px">${esc(n1)}</span>
     ${n2 ? `<span class="n2" style="font-size:${Math.max(8, fs*0.72).toFixed(1)}px">${esc(n2)}</span>` : ""}
     ${st.notes ? `<span class="notedot">✎</span>` : ""}
@@ -1515,18 +1577,28 @@ function renderClassTools(cls){
   const room = roomById(cls.roomId);
   const n = liveStudents(cls).length, seats = seatTotal(room);
   const w = curWarnings.list.length;
+  const outCount = cls.students.filter(s => !s.hidden && s.outToday).length;
   const short = n > seats;
   $("classTools").innerHTML = `
     <input id="className" class="inlineName" value="${esc(cls.name)}" aria-label="Class name"
       title="Click to rename this class">
     <span id="seatCount" class="${short?"short":""}" title="${short?"Add seats in Edit this room":""}">${
       short ? `${plural(n,"student")}, only ${plural(seats,"seat")}` : `${plural(n,"student")} · ${plural(seats,"seat")}`}</span>
+    ${cls.lastPrintedAt ? `<span id="lastPrinted" title="Last printed ${fmtDate(cls.lastPrintedAt)}">printed ${fmtShortDate(cls.lastPrintedAt)}</span>` : ""}
     ${S.rooms.length > 1 ? `<select id="classRoom" style="padding:7px 9px" title="Which room this class meets in">
       ${S.rooms.map(r => `<option value="${r.id}" ${r.id===cls.roomId?"selected":""}>${esc(r.name)}</option>`).join("")}
     </select>` : ""}
     <div class="spacer"></div>
     <div class="toolActions">
-    ${w ? `<button class="btn warnpill" id="warnBtn" title="Click to look at each one">⚠ ${plural(w,"thing")} to check</button>` : ""}
+    ${outCount ? `<button class="btn small" id="clearOutBtn" title="They all keep their seats — this just un-greys them">${plural(outCount,"student")} out today · all back</button>` : ""}
+    ${w ? `<div class="anchor">
+      <button class="btn warnpill" id="warnBtn" title="See everything worth a look">⚠ ${plural(w,"thing")} to check</button>
+      <div class="menu hidden" id="warnMenu" style="width:min(380px,92vw); max-height:60vh; overflow:auto;">
+        <div class="mlabel">Things to check</div>
+        ${curWarnings.list.map((x,i) => `<button data-warn="${i}">${esc(x.msg)}</button>`).join("")}
+        <div class="mnote">Click one and I'll point at the seats. These are reminders, not rules — nothing is blocked.</div>
+      </div>
+    </div>` : ""}
     <div class="anchor">
       <button class="btn primary" id="seatBtn">Seat everyone ▾</button>
       <div class="menu hidden" id="seatMenu">
@@ -1552,7 +1624,16 @@ function renderClassTools(cls){
     toast("Switched rooms — everyone is back in the not-seated row.", { ms:5000, undo:true });
   });
   $("seatBtn").addEventListener("click", () => toggleMenu("seatMenu"));
-  const wb = $("warnBtn"); if(wb) wb.addEventListener("click", stepWarnings);
+  const wb = $("warnBtn"); if(wb) wb.addEventListener("click", () => toggleMenu("warnMenu"));
+  document.querySelectorAll("#warnMenu [data-warn]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();   /* keep the popover open so she can step through the list */
+    locateWarning(curWarnings.list[+b.dataset.warn]);
+  }));
+  const co = $("clearOutBtn");
+  if(co) co.addEventListener("click", () => {
+    mutate("Mark everyone back", () => { cls.students.forEach(s => { s.outToday = false; }); });
+    toast("Everyone's back.", { ms:2600, undo:true });
+  });
 }
 function toggleRosterPanel(){ U.panelOpen = !U.panelOpen; render(); }
 function closeRosterPanel(){ U.panelOpen = false; render(); }
@@ -1560,12 +1641,9 @@ function openEditorFromClass(){
   const cls = curClass();
   U.roomId = cls.roomId; U.returnTo = "class"; U.view = "editor"; U.selObj = null; render();
 }
-function stepWarnings(){
-  const list = curWarnings.list;
-  if(!list.length){ toast("Nothing to check right now."); return; }
-  U.warnIdx = U.warnIdx % list.length;
-  const w = list[U.warnIdx];
-  toast(`(${U.warnIdx+1} of ${list.length}) ` + w.msg, { ms:6000 });
+/* scroll to and flash the seats a warning is about */
+function locateWarning(w){
+  if(!w) return;
   w.seatIds.forEach(sid => {
     const el = document.querySelector(`[data-seat-id="${sid}"]`);
     if(el){
@@ -1575,7 +1653,14 @@ function stepWarnings(){
       setTimeout(() => { el.style.boxShadow = ""; }, 1400);
     }
   });
-  U.warnIdx++;
+}
+/* out today: the seat stays theirs, the card just greys out */
+function toggleOutToday(id){
+  const cls = curClass(), st = studentById(cls, id);
+  if(!st) return;
+  const now = !st.outToday;
+  mutate(now ? "Mark a student out today" : "Mark a student back", () => { st.outToday = now; });
+  if(now) toast(`${nameParts(st.name).first} keeps their seat — it's just greyed out, and “Seat everyone” leaves it alone.`, { ms:5000, undo:true });
 }
 
 let lastScale = 1;
@@ -1725,6 +1810,7 @@ function renderPickBar(cls){
     <div class="hint">Now tap any chair to ${seated ? "move them there" : "sit them down"}. Tapping a chair that's taken swaps the two.</div>
     <button class="btn small" onclick="beginPair('separate')">Keep apart from…</button>
     <button class="btn small" onclick="beginPair('together')">Keep together with…</button>
+    <button class="btn small" onclick="toggleOutToday(U.pick)">${st.outToday ? "Back today" : "Out today (absent)"}</button>
     ${seated ? `<button class="btn small" onclick="unseatStudent(U.pick); clearPick();">Take out of their seat</button>` : ""}
     <button class="btn small" onclick="(function(){const id=U.pick; clearPick(); openStudent(id);})()">Name &amp; notes…</button>`;
   show("pickBar");
@@ -1845,7 +1931,7 @@ function addStudents(lines){
   const existing = new Set(cls.students.map(s => s.name.trim().toLowerCase()));
   const dupes = names.filter(n => existing.has(n.trim().toLowerCase()));
   mutate(names.length === 1 ? "Add a student" : `Add ${names.length} students`, () => {
-    names.forEach(n => cls.students.push({ id:uid(), name:n, notes:"", tagIds:[], hidden:false }));
+    names.forEach(n => cls.students.push({ id:uid(), name:n, notes:"", tagIds:[], hidden:false, outToday:false }));
   });
   const inp = $("addStudentInput");
   if(inp){ inp.value = ""; inp.focus(); }
@@ -1880,6 +1966,7 @@ function renderRosterList(cls){
       <input type="checkbox" class="rpick" data-roster-check="${st.id}" ${U.multi.has(st.id)?"checked":""} aria-label="Pick ${esc(st.name)}">
       <span class="rname">${esc(st.name)}</span>
       <span class="rmeta">
+        ${st.outToday ? `<span class="tagchip" style="background:#fff;color:var(--ink-faint)" title="Out today — keeps their seat">out</span>` : ""}
         ${tags.slice(0,2).map(t => `<span class="tagchip" style="background:${t.color}">${esc(t.name)}</span>`).join("")}
         ${st.notes ? `<span title="${esc(st.notes)}">✎</span>` : ""}
         ${mode === "table"
@@ -2052,6 +2139,7 @@ function openCtxMenu(x, y, studentId){
   $("ctxMenu").innerHTML = `
     <button onclick="hideCtx(); U.pick='${studentId}'; beginPair('separate')">Keep apart from…</button>
     <button onclick="hideCtx(); U.pick='${studentId}'; beginPair('together')">Keep together with…</button>
+    <button onclick="hideCtx(); toggleOutToday('${studentId}')">${st.outToday ? "Back today" : "Out today (absent)"}</button>
     <button onclick="hideCtx(); openStudent('${studentId}')">Name &amp; notes…</button>
     ${seated ? `<button onclick="hideCtx(); unseatStudent('${studentId}')">Take out of their seat</button>` : ""}`;
   const m = $("ctxMenu");
@@ -2446,6 +2534,7 @@ function openPrint(){
     U.printOpts = { names:document.querySelector("input[name=pn]:checked").value,
       notes:$("pNotes").checked, tags:$("pTags").checked, blank:$("pBlank").checked, list:$("pList").checked };
     closeModal();
+    mutate("Print this chart", () => { cls.lastPrintedAt = Date.now(); });
     $("printRoot").innerHTML = buildPrintHTML(cls, U.printOpts);
     window.print();
   });
@@ -2499,7 +2588,7 @@ function buildPrintHTML(cls, opts){
       if(opts.notes && st.notes) meta.push(st.notes.length > 30 ? st.notes.slice(0,29) + "…" : st.notes);
       if(meta.length) inner += `<span class="pmeta">${esc(meta.join(" · "))}</span>`;
     }
-    stage += `<div class="pSeat" style="left:${gx}px; top:${gy}px;">${inner}</div>`;
+    stage += `<div class="pSeat${st && st.outToday ? " pOut" : ""}" style="left:${gx}px; top:${gy}px;">${inner}</div>`;
   });
 
   const dateLine = opts.blank
