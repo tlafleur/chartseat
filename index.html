@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ChartSeat</title>
-<meta name="theme-color" content="#FFD23F">
+<meta name="theme-color" content="#FAF9F5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap">
@@ -12,18 +12,25 @@
 /* ============================================================
    CHARTSEAT — neubrutalist theme
    Grammar: black outline + flat fill + hard offset shadow + zero radius.
-   Loud in the chrome (bar, buttons, cards, empty states).
-   Calm on the chart itself, where 8px names have to stay readable.
+
+   COLOUR BELONGS TO THE TABLES. Purple, Blue, Green, Yellow, Orange, Red
+   are how she tells one group of kids from another across the room, and
+   they are the only saturated things on the screen. Everything else —
+   bars, buttons, panels, states — is black, white and grey, kept at high
+   contrast so it still reads as structure without competing.
    ============================================================ */
 :root{
   /* structure */
   --ink:#000;
-  --paper:#FFFDF5;
+  --paper:#FAF9F5;
   --panel:#fff;
-  --ink-soft:#4A4A4A;        /* 9:1 on paper */
-  --ink-faint:#6B6B6B;       /* 5.5:1 on paper */
+  --ink-soft:#454545;        /* 10:1 on paper */
+  --ink-faint:#6A6A6A;       /* 5.6:1 on paper */
   --line:#000;
-  --line-soft:#D9D5C7;
+  --line-soft:#DCDAD3;
+  /* the greys do the work the accents used to: hover, picked, inert strips */
+  --tint:#F0EEE8;
+  --tint-2:#E2DFD6;
 
   --bw:3px;                  /* canonical stroke */
   --bw-thin:2px;             /* dense UI: rows, seats, chips */
@@ -36,19 +43,18 @@
   --sh-lg:8px 8px 0 0 #000;
   --sh-xl:12px 12px 0 0 #000;
 
-  /* flat accents */
-  --yellow:#FFD23F;
-  --pink:#FF6B6B;
-  --blue:#74B9FF;
-  --green:#88D498;
-  --orange:#FFA552;
-  --lav:#B8A9FA;
+  /* The table palette, mirroring TABLE_COLORS in the script. The chart paints
+     with these six directly; no other part of the interface may borrow them. */
+  --t-purple:#B8A9FA;
+  --t-blue:#74B9FF;
+  --t-green:#88D498;
+  --t-yellow:#FFD23F;
+  --t-orange:#FFA552;
+  --t-red:#FF6B6B;
 
   /* semantic — chosen to clear 4.5:1 as text and 3:1 as a border */
-  --alert:#D62828;
+  --alert:#C81E1E;
   --ok:#1B7F4D;
-  --warn:#FFD23F;
-  --warn-ink:#000;
 
   /* type */
   --display:"Archivo Black","Arial Black",system-ui,sans-serif;
@@ -79,7 +85,9 @@ select{appearance:none; padding-right:26px;
     linear-gradient(135deg,#000 50%,transparent 50%);
   background-position:calc(100% - 15px) 52%, calc(100% - 10px) 52%;
   background-size:5px 5px,5px 5px; background-repeat:no-repeat;}
-:focus-visible{outline:3px solid var(--blue); outline-offset:2px;}
+:focus-visible{outline:3px solid var(--ink); outline-offset:2px;}
+.btn.primary:focus-visible,.btn.inverted:focus-visible,.toast button:focus-visible,
+#benchBar.needs .bhead :focus-visible{outline:3px solid #fff; outline-offset:-6px;}
 ::placeholder{color:var(--ink-faint); opacity:1;}
 h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-.01em; line-height:1.1;}
 .nofont h1,.nofont h2,.nofont h3,.nofont .classcard .name,.nofont #topbar .brand,
@@ -101,17 +109,25 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
   font:600 14.5px/1 var(--ui); white-space:nowrap;
   transition:box-shadow .1s ease, transform .1s ease, background .1s ease;
 }
-.btn:hover{background:var(--paper); box-shadow:var(--sh-sm); transform:translate(-1px,-1px);}
+.btn:hover{background:var(--tint); box-shadow:var(--sh-sm); transform:translate(-1px,-1px);}
 .btn:active{box-shadow:0 0 0 0 #000; transform:translate(2px,2px);}
-.btn.primary{background:var(--yellow); box-shadow:var(--sh-sm); font-weight:700;}
-.btn.primary:hover{background:var(--yellow); box-shadow:var(--sh); transform:translate(-2px,-2px);}
-.btn.primary:active{box-shadow:0 0 0 0 #000; transform:translate(3px,3px);}
-.btn.inverted{background:var(--ink); color:#fff; box-shadow:var(--sh-sm); font-weight:700;}
-.btn.inverted:hover{background:#1c1c1c; box-shadow:var(--sh); transform:translate(-2px,-2px);}
+/* One filled button per screen, and it is black. There is no second loud fill,
+   so whatever is black is the thing to press. */
+.btn.primary,.btn.inverted{background:var(--ink); color:#fff; border-color:var(--ink);
+  box-shadow:var(--sh-sm); font-weight:700;}
+.btn.primary:hover,.btn.inverted:hover{background:#212121; box-shadow:var(--sh); transform:translate(-2px,-2px);}
+.btn.primary:active,.btn.inverted:active{box-shadow:0 0 0 0 #000; transform:translate(3px,3px);}
 /* quiet = no box, still obviously a control on hover */
 .btn.quiet{border-color:transparent; box-shadow:none; background:transparent;}
-.btn.quiet:hover{background:var(--ink); color:#fff; box-shadow:none; transform:none;}
-.btn.quiet:active{transform:translate(1px,1px);}
+.btn.quiet:hover{background:var(--tint); box-shadow:none; transform:none;}
+.btn.quiet:active{background:var(--tint-2); transform:translate(1px,1px);}
+/* split action: the common thing on the left, the alternative behind the caret */
+.split{display:inline-flex; box-shadow:var(--sh-sm); transition:box-shadow .1s ease, transform .1s ease;}
+.split:hover{box-shadow:var(--sh); transform:translate(-2px,-2px);}
+.split:active{box-shadow:0 0 0 0 #000; transform:translate(3px,3px);}
+.split .btn{box-shadow:none !important; transform:none !important;}
+.split .btn:first-child{border-right:2px solid rgba(255,255,255,.55);}
+.split .caret{padding:8px 9px; min-width:32px; font-size:11px;}
 .btn.small{padding:5px 10px; min-height:32px; font-size:13px;}
 .btn.danger{color:var(--alert);}
 .btn.danger:hover{background:var(--alert); color:#fff;}
@@ -122,22 +138,34 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 .btn.icon{padding:8px 10px;}
 .btn .ic{font-size:15px; line-height:1;}
 
-/* ============ top bar ============ */
+/* ============ app bar ============
+   One bar, not two. On the home page it carries the name; inside a class it
+   becomes that class's own header — title, counts, room, and the actions for
+   where you actually are. That is a whole row of chrome the chart gets back. */
 #topbar{
-  display:flex; align-items:center; gap:8px; padding:9px 14px;
-  background:var(--yellow); border-bottom:var(--bw) solid var(--ink);
+  display:flex; align-items:center; gap:8px; padding:8px 14px; row-gap:6px; flex-wrap:wrap;
+  background:var(--panel); border-bottom:var(--bw) solid var(--ink);
   position:relative; z-index:40; flex:none;
 }
 #topbar .brand{font:400 18px/1 var(--display); letter-spacing:-.02em;
   display:flex; align-items:center; gap:10px; text-transform:uppercase;}
 #topbar .brand .dots{display:flex; gap:0;}
 #topbar .brand .dots i{width:11px; height:22px; display:block; border:2px solid var(--ink); margin-right:-2px;}
+#barTitle{display:flex; align-items:center; gap:9px; min-width:0; flex-wrap:wrap; row-gap:2px;}
+#barActions{display:flex; align-items:center; gap:8px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end;}
+#barActions:not(:empty){border-right:2px solid var(--line-soft); padding-right:11px; margin-right:3px;}
 #saveState{font:400 11px/1 var(--mono); letter-spacing:.05em; text-transform:uppercase;
-  color:var(--ink); margin-left:auto; transition:opacity .5s; white-space:nowrap;}
-#saveState.warn{background:var(--ink); color:var(--yellow); padding:4px 8px; opacity:1 !important;}
-#storageBanner,#backupBar{background:var(--pink); color:var(--ink); border-bottom:var(--bw) solid var(--ink);
+  color:var(--ink-faint); transition:opacity .5s; white-space:nowrap;}
+#saveState.warn{background:var(--ink); color:#fff; padding:4px 8px; opacity:1 !important;}
+#storageBanner,#backupBar{background:var(--ink); color:#fff; border-bottom:var(--bw) solid var(--ink);
   padding:11px 16px; font-size:14px; font-weight:500;
   display:flex; gap:12px; align-items:center; flex-wrap:wrap; flex:none;}
+/* These bars are black now, and .btn inherits its colour from its parent —
+   which left the label white on a white button. Say both explicitly. */
+#storageBanner .btn,#backupBar .btn{background:#fff; color:var(--ink); border-color:#fff;}
+#storageBanner .btn:hover,#backupBar .btn:hover{background:var(--tint); color:var(--ink);}
+#storageBanner .btn.quiet,#backupBar .btn.quiet{background:transparent; color:#fff; border-color:transparent;}
+#storageBanner .btn.quiet:hover,#backupBar .btn.quiet:hover{background:#fff; color:var(--ink);}
 
 /* menus */
 .menu{position:absolute; top:calc(100% + 8px); right:0; background:#fff;
@@ -145,13 +173,15 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
   padding:5px; min-width:250px; z-index:100;}
 .menu button{display:block; width:100%; text-align:left; padding:10px 12px;
   font:500 14.5px/1.3 var(--ui); border:2px solid transparent;}
-.menu button:hover{background:var(--yellow); border-color:var(--ink);}
+.menu button:hover{background:var(--tint); border-color:var(--ink);}
 .menu button.danger{color:var(--alert);}
 .menu button.danger:hover{background:var(--alert); color:#fff; border-color:var(--ink);}
 .menu hr{border:none; border-top:2px solid var(--ink); margin:5px 3px;}
 .menu .mlabel{font:700 10.5px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase;
   color:var(--ink); padding:9px 12px 5px;}
 .menu .mnote{font-size:12.5px; color:var(--ink-soft); padding:2px 12px 8px; line-height:1.4;}
+.menu .mdim{color:var(--ink-faint); font-weight:400; font-size:12px;}
+.menu button .tick{display:inline-block; width:1.1em; font-weight:700;}
 .anchor{position:relative;}
 
 /* ============ views ============ */
@@ -160,27 +190,37 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 
 /* ---- home ---- */
 #homeView .wrap{max-width:780px; width:100%; margin:0 auto; padding:30px 20px 90px; overflow:auto;}
-.welcome{background:var(--lav); border:var(--bw) solid var(--ink); box-shadow:var(--sh);
-  padding:22px 24px; margin-bottom:32px;}
-.welcome h2{font-size:26px; margin-bottom:8px;}
-.welcome p{margin:0 0 16px; font-size:15px; line-height:1.55; max-width:60ch;}
-.welcome .row{display:flex; gap:10px; flex-wrap:wrap;}
+/* The reassurance is worth saying once, not worth a hero panel above the one
+   list she came here to use. */
+.firstrun{background:#fff; border:var(--bw-thin) solid var(--ink); box-shadow:var(--sh-xs);
+  padding:12px 15px; margin-bottom:26px; font-size:14px; line-height:1.5;
+  display:flex; gap:14px; align-items:center; flex-wrap:wrap;}
+.firstrun .t{flex:1; min-width:230px;}
+.firstrun .row{display:flex; gap:8px; flex-wrap:wrap;}
 .sectionHead{display:flex; align-items:center; gap:12px; margin:34px 0 14px;}
 .sectionHead h2{font-size:23px;}
 .sectionHead .btn{margin-left:auto;}
+/* Rooms are furniture you set up once. Until she opens the section it is a
+   line of small print, not a second heading arguing with "Your classes". */
+.sectionHead.quiet{margin:30px 0 6px;}
+.sectionHead.quiet h2{font:700 13.5px/1.2 var(--ui); color:var(--ink-soft); letter-spacing:.01em;}
+.sectionHead.quiet h2:hover{color:var(--ink);}
 .cardlist{display:flex; flex-direction:column; gap:14px;}
 .classcard{background:#fff; border:var(--bw) solid var(--ink); box-shadow:var(--sh);
   display:flex; align-items:stretch; gap:0; padding:0; cursor:pointer; position:relative;
   transition:transform .1s ease, box-shadow .1s ease;}
 .classcard:hover{transform:translate(-2px,-2px); box-shadow:var(--sh-lg);}
 .classcard:active{transform:translate(2px,2px); box-shadow:0 0 0 0 #000;}
-/* the stripe is a full colour block, not a hairline — it is how she tells classes apart */
-.classcard .stripe{position:static; width:54px; flex:none; border-right:var(--bw) solid var(--ink);}
+/* Classes used to be told apart by an arbitrary colour block, which meant six
+   more saturated rectangles arguing with the six that mean something. Initials
+   do the same job in black and white, and they say which class it is. */
+.classcard .mono{position:static; width:58px; flex:none; border-right:var(--bw) solid var(--ink);
+  background:var(--ink); color:#fff; display:flex; align-items:center; justify-content:center;
+  font:400 19px/1 var(--display); letter-spacing:.01em;}
 .classcard .grow{flex:1; min-width:0; padding:16px 8px 16px 16px;}
 .classcard .name{font:400 19px/1.2 var(--display);}
 .classcard .sub{font-size:13.5px; color:var(--ink-soft); margin-top:5px;}
-.classcard .sub .short{background:var(--warn); color:var(--warn-ink); font-weight:700;
-  padding:1px 6px; border:2px solid var(--ink);}
+.classcard .sub .short{background:var(--ink); color:#fff; font-weight:700; padding:1px 7px;}
 .classcard > .anchor{display:flex; align-items:center; padding-right:10px;}
 .emptyCard{background:#fff; border:var(--bw) dashed var(--ink); padding:30px 22px;
   text-align:center; color:var(--ink-soft); font-size:14.5px;}
@@ -195,42 +235,31 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 
 /* ---- class view ---- */
 #classView{flex-direction:column;}
-#classTools{display:flex; align-items:center; gap:8px; padding:9px 14px; background:#fff;
-  border-bottom:var(--bw) solid var(--ink); flex-wrap:wrap; z-index:30; position:relative; flex:none;}
 .inlineName{font:400 19px/1.2 var(--display) !important; border:2px solid transparent !important;
-  background:transparent !important; box-shadow:none !important; padding:6px 9px !important;
-  max-width:min(300px,42vw); min-width:90px; transform:none !important;}
+  background:transparent !important; box-shadow:none !important; padding:5px 8px !important;
+  max-width:min(300px,38vw); min-width:90px; transform:none !important;}
 .inlineName:hover{border-color:var(--ink) !important; background:#fff !important;}
-.inlineName:focus{border-color:var(--ink) !important; background:var(--yellow) !important;
+.inlineName:focus{border-color:var(--ink) !important; background:var(--tint) !important;
   box-shadow:var(--sh-xs) !important;}
-#seatCount{font:400 11.5px/1 var(--mono); letter-spacing:.03em; white-space:nowrap; color:var(--ink-soft);}
-#seatCount.short{background:var(--warn); color:var(--warn-ink); font-weight:700;
-  padding:5px 8px; border:2px solid var(--ink);}
-#classTools .spacer{flex:1;}
-.toolActions{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;}
-@media (max-width:760px){
-  #classTools{gap:6px;}
-  .toolActions{width:100%; margin-top:4px;}
-  #classTools .spacer{display:none;}
-  #seatCount{margin-left:auto;}
-}
-/* Wrapped toolbar rows were hugging the right edge and leaving ragged gaps on the
-   left. Below the tablet breakpoint, pack them from the left and drop the ambient
-   bits that aren't worth a whole row on a small screen. */
-@media (max-width:860px){
-  .toolActions{justify-content:flex-start;}
-  #lastPrinted{display:none;}
-  #clearOutBtn .lbl-wide{display:none;}
-}
-/* The black count is signal enough — a second yellow button here would compete
-   with "Seat everyone", which is the thing that actually fixes it. */
+#seatCount{font:400 11.5px/1 var(--mono); letter-spacing:.03em; white-space:nowrap; color:var(--ink-faint);}
+#seatCount.short{background:var(--ink); color:#fff; font-weight:700; padding:5px 8px;}
+#roomBtn{font:400 11.5px/1 var(--mono) !important; letter-spacing:.03em; color:var(--ink-soft);
+  text-transform:uppercase; min-height:28px; padding:6px 8px;}
+@media (max-width:900px){ #seatCount{display:none;} }
+@media (max-width:760px){ #roomBtn{display:none;} }
 #panelToggle.needsseat{font-weight:700;}
 .pbadge{background:var(--ink); color:#fff; font:700 11px/16px var(--mono); padding:0 6px; margin-left:2px;}
-.warnpill{background:var(--pink); font-weight:700;}
-.warnpill:hover{background:var(--pink);}
+.btn.primary .pbadge,.btn.inverted .pbadge{background:#fff; color:var(--ink);}
+/* "Worth a look" is a reminder, never an alarm. It is set like the counts
+   beside it, not like a button, and it is only in the bar at all when there
+   is something in it — which only happens once you've used keep-apart notes. */
+#warnBtn{font:400 11.5px/1 var(--mono) !important; letter-spacing:.03em; text-transform:uppercase;
+  color:var(--ink-faint); min-height:28px; padding:6px 8px;}
+#warnBtn:hover{color:var(--ink);}
 
 #classBody{flex:1; min-height:0; display:flex;}
-#canvasCol{flex:1; min-width:0; display:flex; flex-direction:column; position:relative;}
+#canvasCol{flex:1; min-width:0; display:flex; flex-direction:column;}
+#canvasArea{flex:1; min-height:0; display:flex; flex-direction:column; position:relative;}
 /* faint floor grid — the chart is a plan of a room, so let it read like one */
 #canvasScroller{flex:1; min-height:0; overflow:auto; position:relative; padding:18px;
   display:flex; align-items:center; justify-content:center;
@@ -240,7 +269,6 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
   background-size:32px 32px;}
 #stageBox{position:relative; margin:auto;}
 #stage{position:absolute; top:0; left:0; transform-origin:0 0;}
-#editRoomBtn{position:absolute; top:14px; right:16px; z-index:18; background:#fff;}
 
 /* room objects — flat fill, black outline, black name plate */
 .robj{position:absolute; border-radius:0;}
@@ -257,13 +285,14 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 .seat{position:absolute; width:64px; height:64px; margin:-32px 0 0 -32px; border-radius:0;
   display:flex; align-items:center; justify-content:center; text-align:center;}
 .seat.empty{border:var(--bw-thin) dashed var(--ink); background:rgba(255,255,255,.62);}
-.seat.droptarget{background:var(--yellow); border:var(--bw) solid var(--ink);
+.seat.droptarget{background:var(--ink); border:var(--bw) solid var(--ink);
   outline:3px solid var(--ink); outline-offset:3px;}
 .seat.locate{outline:4px solid var(--ink); outline-offset:3px; z-index:6;}
 .seat.warnseat::after{content:""; position:absolute; inset:-4px; border:3px solid var(--ink); pointer-events:none;}
-.warnbadge{position:absolute; top:-9px; right:-9px; width:20px; height:20px;
-  background:var(--warn); color:var(--ink); border:2px solid var(--ink);
-  font:700 12px/1 var(--ui); display:flex; align-items:center; justify-content:center; z-index:5;}
+/* small, black, and only ever a nudge — the seat is not blocked and never was */
+.warnbadge{position:absolute; top:-8px; right:-8px; width:17px; height:17px;
+  background:var(--ink); color:#fff; border:2px solid #fff;
+  font:700 10px/1 var(--ui); display:flex; align-items:center; justify-content:center; z-index:5;}
 .tshuffle{opacity:0; transition:opacity .15s; pointer-events:none;}
 .robj:hover .tshuffle, .tshuffle:focus-visible{opacity:1; pointer-events:auto;}
 
@@ -281,7 +310,7 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
   text-overflow:ellipsis; max-width:100%; margin-top:1px; pointer-events:none;}
 .scard .notedot{position:absolute; bottom:1px; right:3px; font-size:9px; pointer-events:none;}
 .scard .tagstrip{position:absolute; left:3px; bottom:3px; display:flex; gap:2px; pointer-events:none;}
-.scard .tagstrip i{width:7px; height:7px; border:1px solid var(--ink); display:block;}
+.scard .tagstrip i{width:6px; height:6px; background:var(--ink); display:block;}
 /* selection + rule states use outline so they never fight the colour-coded shadow */
 .scard.selected{outline:3px solid var(--ink); outline-offset:2px;}
 .scard.glow-red{outline:3px solid var(--alert); outline-offset:2px;}
@@ -289,31 +318,33 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 .scard.drag-src{opacity:.25;}
 /* out today — the seat is theirs, the kid just isn't in it */
 .scard.outtoday{opacity:.45; filter:grayscale(1);}
-#lastPrinted{font:400 11.5px/1 var(--mono); letter-spacing:.03em; white-space:nowrap; color:var(--ink-faint);}
 
 /* not-seated strip — a loud zone, because "3 kids have no chair" is the thing to notice */
 /* Lives at the top of the students panel: the queue of kids without a chair,
    and the place you drag someone to take them out of one. */
 #benchBar{border-bottom:var(--bw) solid var(--ink); background:#fff;
-  padding:11px 12px 12px; flex:none; z-index:5; max-height:36vh; overflow:auto;}
-#benchBar.needs{background:var(--yellow);}
-#benchBar .bhead{font:700 13px/1 var(--ui); margin-bottom:10px;
-  display:flex; gap:8px; align-items:center;}
+  flex:none; z-index:5; max-height:36vh; overflow:auto;}
+/* A black strip, not a yellow field: "three kids have no chair" has to be the
+   loudest thing in the panel without borrowing a table's colour to say so. */
+#benchBar .bhead{font:700 11px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase;
+  padding:10px 12px; display:flex; gap:8px; align-items:center;
+  border-bottom:var(--bw-thin) solid var(--ink); background:var(--tint);}
+#benchBar.needs .bhead{background:var(--ink); color:#fff;}
 #benchBar .bct{font:700 11px/18px var(--mono); background:var(--ink); color:#fff; padding:0 7px;}
-#benchBar .bcta{font-size:12px; line-height:1.4; margin-top:9px;}
+#benchBar.needs .bct{background:#fff; color:var(--ink);}
+#benchBar .bbody{padding:11px 12px 12px;}
+#benchBar .bcta{font-size:12px; line-height:1.4; margin-top:9px; color:var(--ink-soft);}
 #benchDrop{display:flex; flex-wrap:wrap; gap:8px;}
 #benchDrop .benchseat{width:88px; height:50px;}
 #benchDrop .benchseat .scard{box-shadow:var(--sh-xs);}
 #benchDrop .benchseat .scard .n1{font-size:13px;}
 #benchDrop .benchseat .scard .n2{font-size:10px;}
-#benchBar.droptarget{background:var(--yellow); outline:var(--bw) dashed var(--ink); outline-offset:-5px;}
-#benchBar .allseated{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;
-  font:600 13px/1.3 var(--ui);}
-#benchBar .allseated .muted{font-weight:400; font-size:12px; color:var(--ink-soft);}
+#benchBar.droptarget{background:var(--tint-2); outline:var(--bw) dashed var(--ink); outline-offset:-5px;}
+#benchBar .allseated{padding:9px 12px 11px; font-size:12.5px; color:var(--ink-soft); line-height:1.45;}
 
 /* coach / first-run panel over the chart */
 #coach{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:14;
-  background:rgba(255,253,245,.9); padding:22px; pointer-events:none;}
+  background:rgba(250,249,245,.92); padding:22px; pointer-events:none;}
 #coach .box{background:#fff; border:var(--bw) solid var(--ink); box-shadow:var(--sh-lg);
   padding:24px 26px; max-width:430px; pointer-events:auto;}
 #coach h3{font-size:24px; margin-bottom:14px;}
@@ -323,18 +354,34 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 #coach .after{margin:16px 0 0; font-size:13.5px; color:var(--ink-soft);
   border-top:2px solid var(--ink); padding-top:11px;}
 
-/* action popover for a picked student */
-#pickBar{position:fixed; width:250px; flex-direction:column; align-items:stretch; background:#fff;
-  border:var(--bw) solid var(--ink); box-shadow:var(--sh-lg); display:flex; gap:6px;
+/* Tapping a kid is the single most common thing after dragging one, so this
+   popover is the lightweight version of the student record: their name, a notes
+   box you can just type in, and the two states that change day to day. Labels,
+   rules and the rest stay behind "Edit…" until somebody goes looking. */
+#pickBar{position:fixed; width:278px; flex-direction:column; align-items:stretch; background:#fff;
+  border:var(--bw) solid var(--ink); box-shadow:var(--sh-lg); display:flex; gap:8px;
   padding:11px; z-index:60;}
-#pickBar .who{font:400 15px/1.2 var(--display); display:flex; align-items:center; gap:6px; padding-bottom:3px;}
+#pickBar .who{font:400 15px/1.2 var(--display); display:flex; align-items:center; gap:6px;}
 #pickBar .who span{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-#pickBar .hint{font-size:12.5px; color:var(--ink-soft); padding:0 2px 4px; line-height:1.4;}
-#pickBar .btn{justify-content:flex-start; text-align:left;}
+#pickBar .picknotes{width:100%; min-height:56px; max-height:150px; resize:vertical;
+  font:13.5px/1.45 var(--body); padding:7px 9px;}
+#pickBar .pickrow{display:flex; gap:6px; flex-wrap:wrap;}
+#pickBar .pickrow .btn{flex:1; min-width:104px;}
+#pickBar .pickmore{display:flex; gap:0; flex-wrap:wrap; justify-content:space-between;
+  border-top:2px solid var(--ink); padding-top:7px;}
+#pickBar .pickmore .btn{font-size:12.5px; min-height:28px; padding:4px 5px; color:var(--ink-soft);}
+#pickBar .pickmore .btn:hover{color:var(--ink);}
+#pickBar .hint{font-size:12px; color:var(--ink-faint); line-height:1.4;}
+.pairchip{display:inline-flex; align-items:center; gap:5px; border:2px solid var(--ink);
+  padding:2px 3px 2px 7px; font-size:12px; margin:0 4px 4px 0; background:#fff;}
+.pairchip b{font:700 9.5px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase;}
+.pairchip button{width:17px; height:17px; line-height:1; font-size:11px; color:var(--ink-soft);}
+.pairchip button:hover{background:var(--ink); color:#fff;}
+#pickBar .pickpairs{line-height:1;}
 #pairBar{position:absolute; left:50%; top:16px; transform:translateX(-50%); background:var(--ink); color:#fff;
   padding:11px 17px; z-index:20; box-shadow:var(--sh); border:var(--bw) solid var(--ink);
   display:flex; gap:14px; align-items:center; max-width:92%; font-size:14.5px;}
-#pairBar button{color:var(--yellow); text-decoration:underline; font-weight:700;}
+#pairBar button{color:#fff; text-decoration:underline; font-weight:700;}
 
 /* ---- students panel ---- */
 #roster{width:326px; flex:none; border-left:var(--bw) solid var(--ink); background:#fff;
@@ -357,46 +404,46 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 .rgroup .gcount{font-weight:400; letter-spacing:0; text-transform:none; margin-left:auto; color:var(--ink-soft);}
 .rrow{display:flex; align-items:center; gap:9px; padding:9px 12px; border-bottom:1px solid var(--line-soft);
   cursor:grab; user-select:none; -webkit-user-select:none; touch-action:pan-y;}
-.rrow:hover{background:var(--yellow);}
+.rrow:hover{background:var(--tint);}
 .rrow .rname{font-weight:500; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .rrow.hidden-st .rname{color:var(--ink-faint); text-decoration:line-through;}
 .rrow .rmeta{display:flex; gap:6px; align-items:center; flex:none;}
 .rrow .unseatdot{width:10px; height:10px; border:2px solid var(--ink); background:#fff; flex:none;}
 .rrow .unseatdot.is{background:var(--ink);}
-.rrow.pickedrow{background:var(--yellow); box-shadow:inset 0 0 0 3px var(--ink);}
-.rrow.hoverrow{background:var(--yellow);}
+.rrow.pickedrow{background:var(--tint); box-shadow:inset 0 0 0 3px var(--ink);}
+.rrow.hoverrow{background:var(--tint);}
 .rrow .rpick{width:17px; height:17px; accent-color:var(--ink); flex:none;}
+/* Labels are a black-and-white tag now. A label is a private note about a kid;
+   it has no business colouring the chart, where colour already means "table". */
 .tagchip{font:700 10.5px/1 var(--ui); padding:3px 6px; border:2px solid var(--ink);
-  color:var(--ink); white-space:nowrap;}
-#selectBar{padding:9px 12px; background:var(--lav); border-bottom:var(--bw-thin) solid var(--ink);
+  background:#fff; color:var(--ink); white-space:nowrap;}
+.tagchip.on{background:var(--ink); color:#fff;}
+#selectBar{padding:9px 12px; background:var(--tint); border-bottom:var(--bw-thin) solid var(--ink);
   display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:13.5px; font-weight:500; flex:none;}
-#rulesBlock{border-top:var(--bw) solid var(--ink); max-height:32%; overflow:auto; flex:none; background:var(--paper);}
-.rulehead{padding:10px 12px; font:700 12.5px/1 var(--ui); display:flex; align-items:center;
-  cursor:pointer; letter-spacing:.02em;}
-.rulehead:hover{background:var(--yellow);}
-.rulerow{display:flex; align-items:center; gap:8px; padding:8px 12px; font-size:13.5px;
-  border-top:1px solid var(--line-soft);}
+.rulerow{display:flex; align-items:center; gap:8px; padding:8px 0; font-size:13.5px;
+  border-bottom:1px solid var(--line-soft);}
 .rulerow .rtext{flex:1;}
-.rulerow .apart{color:var(--alert); font-weight:700;}
-.rulerow .together{color:var(--ok); font-weight:700;}
-#rosterFoot{border-top:var(--bw-thin) solid var(--ink); padding:8px 10px; display:flex; gap:8px;
+.rulerow .apart,.rulerow .together{font:700 9.5px/1 var(--mono); letter-spacing:.06em;
+  text-transform:uppercase; background:var(--ink); color:#fff; padding:3px 5px;}
+#rosterFoot{border-top:var(--bw-thin) solid var(--ink); padding:8px 12px; display:flex; gap:8px;
   align-items:center; flex:none;}
 #rosterFoot .btn{font-size:12.5px;}
-#notesDock{border-top:var(--bw) solid var(--ink); background:var(--paper); flex:none;}
-#notesDock.has{background:var(--yellow);}
-#notesDock .nhead{padding:10px 13px; font:600 13px/1.3 var(--ui); cursor:pointer;
-  display:flex; align-items:baseline; gap:7px;}
-#notesDock .nhead:hover{background:var(--yellow);}
-#notesDock.has .nhead:hover{background:#ffdc6b;}
-#notesDock .ntri{flex:none; width:.75em;}
-#notesDock .ntl{flex:none;}
-#notesDock .nprev{flex:1; min-width:0; font-weight:400; font-size:12.5px;
+/* Notes about the class belong to the room, not to the student list. Down here
+   they get the whole width of the plan instead of a 12px line in a 326px rail,
+   which is the difference between a note you write and a note you notice. */
+#notesDock{border-top:var(--bw) solid var(--ink); background:#fff; flex:none;}
+#notesDock .nhead{width:100%; text-align:left; padding:10px 16px; cursor:pointer;
+  display:flex; align-items:center; gap:11px; font:400 14px/1.4 var(--body);}
+#notesDock .nhead:hover{background:var(--tint);}
+#notesDock .ntl{flex:none; font:700 10.5px/1 var(--mono); letter-spacing:.08em;
+  text-transform:uppercase; color:var(--ink);}
+#notesDock .nprev{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+#notesDock .nempty{flex:1; min-width:0; color:var(--ink-faint);
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-#notesDock .nempty{flex:1; min-width:0; font-weight:400; font-size:12.5px; color:var(--ink-faint);
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-#notesDock.has textarea{background:transparent;}
+#notesDock .ntri{flex:none; font-size:11px; color:var(--ink-soft);}
 #notesDock textarea{width:100%; border:none; box-shadow:none; background:transparent; resize:vertical;
-  min-height:62px; max-height:180px; padding:0 14px 11px; font:14px/1.55 var(--body); color:var(--ink); outline:none;}
+  min-height:104px; max-height:34vh; padding:2px 16px 15px; font:15px/1.6 var(--body);
+  color:var(--ink); outline:none;}
 #notesDock textarea:focus{transform:none; box-shadow:none;}
 
 /* mobile / tablet stacking */
@@ -404,7 +451,6 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
 #rosterScrim{display:none;}
 @media (max-width:1080px){ #roster{width:292px;} }
 @media (max-width:620px){
-  #editRoomBtn span.lbl{display:none;}
   /* on a phone the three blocks carry the mark; the wordmark just steals the row */
   #topbar .brand > span:last-child{display:none;}
 }
@@ -422,17 +468,17 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
   background-image:linear-gradient(rgba(0,0,0,.09) 1px,transparent 1px),
                    linear-gradient(90deg,rgba(0,0,0,.09) 1px,transparent 1px);
   background-size:30px 30px;}
-#editorTools{display:flex; align-items:center; gap:8px; padding:9px 14px; background:#fff;
-  border-bottom:var(--bw) solid var(--ink); flex-wrap:wrap; position:relative; z-index:30; flex:none;}
-#editorHint{padding:9px 14px; background:var(--blue); border-bottom:var(--bw-thin) solid var(--ink);
-  font-size:13.5px; font-weight:500; flex:none; display:flex; gap:9px; align-items:center;}
+#editorHint{padding:8px 16px; background:var(--tint); border-bottom:var(--bw-thin) solid var(--ink);
+  font-size:12.5px; color:var(--ink-soft); flex:none; display:flex; gap:8px; align-items:center;}
+#editorHint b{color:var(--ink);}
 .robj.editable{cursor:grab; touch-action:none;}
 #classView .robj{cursor:grab; touch-action:none;}
 #classView .seat.empty{touch-action:none; cursor:grab;}
 .robj.selectedObj{outline:4px solid var(--ink); outline-offset:4px;}
 .robj.nudging{outline:3px dashed var(--ink); outline-offset:4px;}
-.handle{position:absolute; width:24px; height:24px; margin:-12px 0 0 -12px; background:var(--yellow);
-  border:3px solid var(--ink); border-radius:0; cursor:nwse-resize; z-index:32; touch-action:none;}
+.handle{position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; background:var(--ink);
+  border:2px solid #fff; box-shadow:0 0 0 2px var(--ink); border-radius:0;
+  cursor:nwse-resize; z-index:32; touch-action:none;}
 .objbtns{position:absolute; transform:translateX(-50%); display:flex; gap:6px; z-index:32; white-space:nowrap;
   background:#fff; border:var(--bw) solid var(--ink); padding:6px; box-shadow:var(--sh-sm);}
 .objbtns .btn{min-height:32px; padding:5px 10px; font-size:13px; font-weight:700;}
@@ -484,7 +530,7 @@ h1,h2,h3{font-family:var(--display); font-weight:400; margin:0; letter-spacing:-
   font-size:13px; margin:2px 0 12px; white-space:pre-wrap;}
 .autoTag{font:700 10px/16px var(--mono); background:var(--ink); color:#fff; padding:0 6px;
   letter-spacing:.06em; text-transform:uppercase; vertical-align:2px;}
-kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
+kbd{background:var(--tint); border:2px solid var(--ink); padding:2px 7px;
   font:12px/1 var(--mono); box-shadow:1px 1px 0 0 #000;}
 .shortcutrow{display:flex; justify-content:space-between; gap:14px; padding:7px 0; font-size:14px; align-items:center;}
 .helpStep{display:flex; gap:13px; padding:10px 0; align-items:flex-start;}
@@ -495,7 +541,8 @@ kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
 .tagrow input[type=text]{flex:1;}
 .rulebuilder{display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--paper);
   border:var(--bw-thin) solid var(--ink); padding:12px; margin-top:12px; font-size:14px;}
-.rulebuilder select{padding:7px 9px;}
+/* the shorthand was eating the room the dropdown arrow needs */
+.rulebuilder select{padding:7px 26px 7px 9px;}
 
 /* Bottom-centre put every confirmation in the one place she was never looking.
    These now drop in just under the toolbar that triggered them. */
@@ -508,17 +555,17 @@ kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
 .toast{background:var(--ink); color:#fff; border:var(--bw) solid var(--ink); box-shadow:var(--sh);
   padding:12px 14px 12px 17px; display:flex; gap:12px; align-items:center; font-size:14.5px; width:100%;}
 .toast .grow{flex:1;}
-.toast button{color:var(--ink); background:var(--yellow); font-weight:700; flex:none;
+.toast button{color:var(--ink); background:#fff; font-weight:700; flex:none;
   border:2px solid #fff; padding:5px 11px; font-size:13.5px;}
-.toast button:hover{background:#fff;}
+.toast button:hover{background:var(--tint);}
 .toast button.plain{border-color:transparent; background:transparent; color:#fff; padding:5px 7px;}
-.toast button.plain:hover{background:transparent; color:var(--yellow);}
+.toast button.plain:hover{background:transparent; color:#fff; text-decoration:underline;}
 
 #ctxMenu{position:fixed; z-index:500; background:#fff; border:var(--bw) solid var(--ink);
   box-shadow:var(--sh-lg); padding:5px; min-width:216px;}
 #ctxMenu button{display:block; width:100%; text-align:left; padding:10px 12px;
   font:500 14.5px/1.3 var(--ui); border:2px solid transparent;}
-#ctxMenu button:hover{background:var(--yellow); border-color:var(--ink);}
+#ctxMenu button:hover{background:var(--tint); border-color:var(--ink);}
 #ghost{position:fixed; z-index:2000; pointer-events:none; width:82px; height:54px;
   transform:translate(-50%,-62%) rotate(-3deg);}
 #ghost .scard{box-shadow:var(--sh); border-width:var(--bw);}
@@ -571,35 +618,25 @@ kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
     <button class="btn small" onclick="saveBackup()">Save a backup file</button>
     <button class="btn small quiet" onclick="hide('storageBanner')">Dismiss</button>
   </div>
-  <div id="backupBar" class="hidden" style="background:var(--blue)">
+  <div id="backupBar" class="hidden">
     <span id="backupBarText" style="flex:1"></span>
     <button class="btn small" onclick="saveBackup()">Save a backup file</button>
     <button class="btn small quiet" onclick="dismissBackupBar()">Not now</button>
   </div>
 
+  <!-- One bar for the whole app. #barTitle and #barActions are filled in per
+       view, so a class gets its own header instead of a second toolbar. -->
   <div id="topbar">
     <button class="btn quiet icon hidden" id="backBtn" title="Back to your classes" aria-label="Back to your classes">←</button>
-    <div class="brand"><span class="dots"><i style="background:var(--yellow)"></i><i style="background:var(--pink)"></i><i style="background:var(--blue)"></i></span><span>ChartSeat</span></div>
+    <div class="brand" id="brandMark"><span class="dots"><i style="background:var(--ink)"></i><i style="background:#9A9A9A"></i><i style="background:#fff"></i></span><span>ChartSeat</span></div>
+    <div id="barTitle"></div>
+    <div id="barActions"></div>
     <span id="saveState"></span>
     <button class="btn quiet small" id="undoBtn" title="Undo (Ctrl+Z)"><span class="ic">↩</span> Undo</button>
     <button class="btn quiet icon" id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">↪</button>
     <div class="anchor">
       <button class="btn quiet icon" id="gearBtn" title="More" aria-label="More">☰</button>
-      <div class="menu hidden" id="gearMenu">
-        <button onclick="closeMenus(); openHelp()">How to use this</button>
-        <hr>
-        <div class="mlabel">Names on the chart</div>
-        <button id="nameModeItem" onclick="closeMenus(); openNameModes()">Change how names show…</button>
-        <hr>
-        <div class="mlabel">Keeping your work safe</div>
-        <button onclick="closeMenus(); saveBackup()">Save a backup file</button>
-        <button onclick="closeMenus(); restoreBackupPick()">Open a backup file…</button>
-        <div class="mnote">Everything lives on this computer only. A backup file lets you move to another computer.</div>
-        <hr>
-        <button onclick="closeMenus(); openSeatingRules()">Labels &amp; automatic rules</button>
-        <button onclick="closeMenus(); addSampleClass()">Show me the example class</button>
-        <button class="danger" onclick="closeMenus(); eraseEverything()">Delete everything…</button>
-      </div>
+      <div class="menu hidden" id="gearMenu"></div>
     </div>
   </div>
 
@@ -608,27 +645,26 @@ kbd{background:var(--yellow); border:2px solid var(--ink); padding:2px 7px;
 
   <!-- ============ CLASS ============ -->
   <div class="view hidden" id="classView">
-    <div id="classTools"></div>
     <div id="classBody">
       <div id="canvasCol">
-        <div id="canvasScroller"><div id="stageBox"><div id="stage"></div></div></div>
-        <button id="editRoomBtn" class="btn" onclick="openEditorFromClass()" title="Move tables and change how many seats there are"><span class="ic">✎</span> <span class="lbl">Edit this room</span></button>
-        <div id="coach" class="hidden"></div>
-        <div id="pairBar" class="hidden"></div>
+        <div id="canvasArea">
+          <div id="canvasScroller"><div id="stageBox"><div id="stage"></div></div></div>
+          <div id="coach" class="hidden"></div>
+          <div id="pairBar" class="hidden"></div>
+        </div>
+        <div id="notesDock">
+          <button class="nhead" id="notesHead" type="button"></button>
+          <textarea id="classNotesArea" class="hidden" placeholder="Kiln day, sub plans, who needs a partner — anything you'd want in front of you, or in front of a sub." rows="3"></textarea>
+        </div>
       </div>
       <div id="roster">
         <div id="rosterMain"></div>
-        <div id="notesDock">
-          <div class="nhead" id="notesHead"></div>
-          <textarea id="classNotesArea" class="hidden" placeholder="Kiln day, sub plans, who needs a partner." rows="2"></textarea>
-        </div>
       </div>
     </div>
   </div>
 
   <!-- ============ ROOM EDITOR ============ -->
   <div class="view hidden" id="editorView">
-    <div id="editorTools"></div>
     <div id="editorHint"></div>
     <div style="flex:1;min-height:0;display:flex;position:relative;">
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;position:relative;">
@@ -686,7 +722,6 @@ function initialsOf(name){
    name card, so the colour never has to carry contrast on its own. */
 const TABLE_COLORS = [["Blue","#74B9FF"],["Green","#88D498"],["Yellow","#FFD23F"],["Orange","#FFA552"],
   ["Red","#FF6B6B"],["Purple","#B8A9FA"],["Teal","#5FD3C4"],["Pink","#FF9EC4"],["Brown","#D9A96B"],["Gray","#CFCBBE"]];
-const TAG_COLORS = ["#74B9FF","#88D498","#FFD23F","#FFA552","#FF6B6B","#B8A9FA","#5FD3C4","#FF9EC4"];
 /* Rooms saved before the redesign still hold the old muted hexes. Bring them forward. */
 const COLOR_UPGRADE = { "#3E6FA3":"#74B9FF", "#4E8F5F":"#88D498", "#C08D22":"#FFD23F", "#C97B3D":"#FFA552",
   "#B85450":"#FF6B6B", "#7D6BA0":"#B8A9FA", "#3F8F8A":"#5FD3C4", "#C06A8C":"#FF9EC4",
@@ -705,7 +740,7 @@ const UNDO_MAX = 250;
 const U = {
   view:"home", classId:null, roomId:null, returnTo:"home",
   pick:null, pairing:null, multi:new Set(), search:"",
-  showHidden:false, pasteOpen:false, rulesOpen:true, notesOpen:false, panelOpen:false,
+  showHidden:false, pasteOpen:false, notesOpen:false, panelOpen:false,
   roomsOpen:null,   /* null = decide from how many rooms there are */
   selObj:null, selSeat:null,
   printOpts:{ names:"chart", notes:false, tags:false, blank:false, list:false }
@@ -807,7 +842,7 @@ function seedState(){
     schemaVersion:2, showWelcome:true, nameMode:"firstLast", rosterMode:"table",
     lastBackupAt:null,
     rooms:[room],
-    tags:[{ id:uid(), name:"Chatty", color:"#FFA552" }, { id:uid(), name:"Helper", color:"#88D498" }],
+    tags:[{ id:uid(), name:"Chatty" }, { id:uid(), name:"Helper" }],
     tagRules:[],
     classes:[makeSampleClass(room)]
   };
@@ -853,7 +888,7 @@ function migrate(d){
     if(!Array.isArray(o.seats)) o.seats = [];
     if(COLOR_UPGRADE[o.color]) o.color = COLOR_UPGRADE[o.color];
   }));
-  d.tags.forEach(t => { if(COLOR_UPGRADE[t.color]) t.color = COLOR_UPGRADE[t.color]; });
+  d.tags.forEach(t => { delete t.color; });   /* labels are black and white now */
   return d;
 }
 
@@ -1300,13 +1335,10 @@ function render(){
   $("undoBtn").disabled = !undoStack.length;
   $("redoBtn").disabled = !redoStack.length;
 
-  if(U.view === "class" && curClass()){
-    show("classView"); $("backBtn").classList.remove("hidden"); renderClassView();
-  } else if(U.view === "editor" && roomById(U.roomId)){
-    show("editorView"); $("backBtn").classList.remove("hidden"); renderEditor();
-  } else {
-    U.view = "home"; show("homeView"); $("backBtn").classList.add("hidden"); renderHome();
-  }
+  if(U.view === "class" && curClass()){ show("classView"); renderClassView(); }
+  else if(U.view === "editor" && roomById(U.roomId)){ show("editorView"); renderEditor(); }
+  else { U.view = "home"; show("homeView"); renderHome(); }
+  renderTopBar();          /* last: the bar reports what the view just worked out */
   setSaveState();
   renderBackupBar();
   positionToasts();
@@ -1321,12 +1353,162 @@ function render(){
 }
 
 /* ================================================================
+   The app bar
+   There used to be two rows of chrome in a class: an identity bar that said
+   nothing about where you were, and a toolbar underneath. They are one row
+   now. The bar carries the wordmark on the home page and turns into the
+   class's own header everywhere else.
+================================================================ */
+function renderTopBar(){
+  const home = U.view === "home";
+  $("brandMark").classList.toggle("hidden", !home);
+  $("backBtn").classList.toggle("hidden", home);
+  if(U.view === "class") renderClassBar(curClass());
+  else if(U.view === "editor") renderEditorBar(roomById(U.roomId));
+  else { $("barTitle").innerHTML = ""; $("barActions").innerHTML = ""; }
+  renderGearMenu();
+}
+
+function renderClassBar(cls){
+  const room = roomById(cls.roomId);
+  const n = liveStudents(cls).length, seats = seatTotal(room);
+  const placed = new Set(Object.values(cls.seating));
+  const unseated = liveStudents(cls).filter(s => !placed.has(s.id)).length;
+  const w = curWarnings.list.length;
+  const outCount = cls.students.filter(s => !s.hidden && s.outToday).length;
+  const short = n > seats;
+
+  $("barTitle").innerHTML = `
+    <input id="className" class="inlineName" value="${esc(cls.name)}" aria-label="Class name"
+      title="Click to rename this class">
+    <span id="seatCount" class="${short?"short":""}" title="${short?"Add chairs with Edit this room":""}">${
+      short ? `${plural(n,"student")}, only ${plural(seats,"seat")}` : `${plural(n,"student")} · ${plural(seats,"seat")}`}</span>
+    <div class="anchor">
+      <button class="btn quiet small" id="roomBtn" title="Which room this class meets in, and where you change the furniture"
+        >${room ? esc(room.name) : "No room yet"} ▾</button>
+      <div class="menu hidden" id="roomMenu" style="left:0; right:auto; min-width:230px;">
+        <div class="mlabel">This class meets in</div>
+        ${S.rooms.map(r => `<button data-pick-room="${r.id}"><span class="tick">${r.id===cls.roomId?"●":""}</span>${
+          esc(r.name)} <span class="mdim">${plural(seatTotal(r),"seat")}</span></button>`).join("")}
+        <hr>
+        ${room ? `<button onclick="closeMenus(); openEditorFromClass()">Edit this room…</button>` : ""}
+        <button onclick="closeMenus(); newRoom()">${room ? "Set up another room…" : "Make a room…"}</button>
+        <div class="mnote">A room is the furniture — tables, chairs, the sink. Classes share rooms, so you arrange one once.</div>
+      </div>
+    </div>`;
+
+  /* The button does the thing you almost always want next; the caret keeps the
+     other one one click away. Opening a menu to press the only sensible option
+     was a click she paid every single time. */
+  const seatLabel = !n || unseated === n ? "Seat everyone"
+                  : unseated === 0 ? "Mix them up"
+                  : `Seat the last ${unseated}`;
+  const seatAct = (n && unseated === 0) ? "all" : "fill";
+
+  $("barActions").innerHTML = `
+    ${outCount ? `<button class="btn quiet small" id="clearOutBtn"
+      title="They all keep their seats — this just un-greys them">${plural(outCount,"student")} out · all back</button>` : ""}
+    ${w ? `<div class="anchor">
+      <button class="btn quiet small" id="warnBtn" title="Reminders about the chart. Nothing is blocked.">${w}<span class="lbl"> to check</span></button>
+      <div class="menu hidden" id="warnMenu" style="width:min(380px,92vw); max-height:60vh; overflow:auto;">
+        <div class="mlabel">Worth a look</div>
+        ${curWarnings.list.map((x,i) => `<button data-warn="${i}">${esc(x.msg)}</button>`).join("")}
+        <div class="mnote">Click one and I'll point at the seats. These are reminders, not rules — nothing is blocked.</div>
+      </div>
+    </div>` : ""}
+    <div class="anchor split">
+      <button class="btn primary" id="seatBtn" ${n?"":"disabled"}>${seatLabel}</button>
+      <button class="btn primary caret" id="seatMoreBtn" ${n?"":"disabled"} aria-label="Other ways to seat them">▾</button>
+      <div class="menu hidden" id="seatMenu">
+        <button onclick="closeMenus(); autoSeat('fill')">Seat everyone who's left over</button>
+        <button onclick="closeMenus(); autoSeat('all')">Mix everyone up from scratch</button>
+        <div class="mnote">Both keep your “keep apart” notes in mind. Hover one table and press ↻ to mix up just that table.</div>
+      </div>
+    </div>
+    <button class="btn ${unseated ? "needsseat" : ""}" id="panelToggle" onclick="toggleRosterPanel()"
+      >Students${unseated ? `<span class="pbadge">${unseated}</span>` : ""}</button>
+    <button class="btn" onclick="openPrint()">Print…</button>`;
+
+  $("className").addEventListener("change", e => {
+    const v = e.target.value.trim() || "Untitled class";
+    if(v !== cls.name) mutate("Rename a class", () => { cls.name = v; });
+  });
+  $("roomBtn").addEventListener("click", e => { e.stopPropagation(); toggleMenu("roomMenu"); });
+  document.querySelectorAll("#roomMenu [data-pick-room]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation(); closeMenus();
+    const nr = b.dataset.pickRoom; if(nr === cls.roomId) return;
+    autoSave(cls, "Before switching rooms");
+    mutate("Switch rooms", () => { cls.roomId = nr; cleanSeating(cls); });
+    toast("Switched rooms — everyone is back in the not-seated row.", { ms:5000, undo:true });
+  }));
+  $("seatBtn").addEventListener("click", () => autoSeat(seatAct));
+  $("seatMoreBtn").addEventListener("click", e => { e.stopPropagation(); toggleMenu("seatMenu"); });
+  const wb = $("warnBtn"); if(wb) wb.addEventListener("click", e => { e.stopPropagation(); toggleMenu("warnMenu"); });
+  document.querySelectorAll("#warnMenu [data-warn]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();   /* keep the popover open so she can step through the list */
+    locateWarning(curWarnings.list[+b.dataset.warn]);
+  }));
+  const co = $("clearOutBtn");
+  if(co) co.addEventListener("click", () => {
+    mutate("Mark everyone back", () => { cls.students.forEach(s => { s.outToday = false; }); });
+    toast("Everyone's back.", { ms:2600, undo:true });
+  });
+}
+
+function renderEditorBar(room){
+  const used = S.classes.filter(c => !c.hidden && c.roomId === room.id).length;
+  $("barTitle").innerHTML = `
+    <input id="roomName" class="inlineName" value="${esc(room.name)}" aria-label="Room name">
+    <span id="seatCount">${plural(seatTotal(room),"seat")} · ${plural(used,"class","classes")}</span>`;
+  $("barActions").innerHTML = `
+    <button class="btn" onclick="addTable()">+ Table</button>
+    <div class="anchor">
+      <button class="btn" id="addPropBtn">+ Furniture ▾</button>
+      <div class="menu hidden" id="addPropMenu">
+        ${["Rug","Sink","Teacher desk","Kiln","Drying rack","Door","Storage","Shelf","Window"].map(pr =>
+          `<button onclick="closeMenus(); addProp('${pr}')">${pr}</button>`).join("")}
+        <div class="mnote">Furniture has no chairs — it's just there so the chart looks like your room.</div>
+      </div>
+    </div>
+    <button class="btn primary" onclick="leaveEditor()">Done</button>`;
+  $("roomName").addEventListener("change", e => {
+    const v = e.target.value.trim() || "Untitled room";
+    if(v !== room.name) mutate("Rename a room", () => { room.name = v; });
+  });
+  $("addPropBtn").addEventListener("click", e => { e.stopPropagation(); toggleMenu("addPropMenu"); });
+}
+
+/* Everything rare lives behind ☰: the class's own rare things first, then the
+   ones about the whole app. Nothing here is needed on an ordinary day. */
+function renderGearMenu(){
+  const cls = U.view === "class" ? curClass() : null;
+  $("gearMenu").innerHTML = `
+    ${cls ? `<div class="mlabel">${esc(cls.name)}</div>
+      <button onclick="closeMenus(); openSavedCharts()">Saved charts…</button>
+      <button onclick="closeMenus(); openNameModes()">How names show on the chart…</button>
+      <hr>` : ""}
+    <button onclick="closeMenus(); openHelp()">How to use this</button>
+    <hr>
+    <div class="mlabel">Keeping your work safe</div>
+    <button onclick="closeMenus(); saveBackup()">Save a backup file</button>
+    <button onclick="closeMenus(); restoreBackupPick()">Open a backup file…</button>
+    <div class="mnote">Everything lives on this computer only. A backup file lets you move to another computer.</div>
+    <hr>
+    <button onclick="closeMenus(); openSeatingRules()">Labels &amp; automatic rules</button>
+    <button onclick="closeMenus(); addSampleClass()">Show me the example class</button>
+    <button class="danger" onclick="closeMenus(); eraseEverything()">Delete everything…</button>`;
+}
+
+/* ================================================================
    Home
 ================================================================ */
-function classColor(id){
-  const c = ["#74B9FF","#88D498","#FFD23F","#FFA552","#FF6B6B","#B8A9FA"];
-  let h = 0; for(let i=0;i<id.length;i++) h = (h*31 + id.charCodeAt(i)) | 0;
-  return c[Math.abs(h) % c.length];
+/* Two letters off the name tell "Period 3" from "Period 4" at a glance without
+   handing out another colour to argue with the tables. */
+function monogram(name){
+  const w = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if(!w.length) return "?";
+  if(w.length === 1) return w[0].slice(0,2).toUpperCase();
+  return (w[0][0] + w[1][0]).toUpperCase();
 }
 function renderHome(){
   const live = S.classes.filter(c => !c.hidden);
@@ -1340,7 +1522,7 @@ function renderHome(){
     const short = n > seats ? `<span class="short">${n - seats} more ${n-seats===1?"student":"students"} than seats</span>` : "";
     const bits = [plural(n, "student"), room ? room.name : "no room yet"].filter(Boolean).join(" · ");
     return `<div class="classcard" data-open-class="${c.id}" tabindex="0" role="button">
-      <span class="stripe" style="background:${classColor(c.id)}"></span>
+      <span class="mono" aria-hidden="true">${esc(monogram(c.name))}</span>
       <div class="grow">
         <div class="name">${esc(c.name)}${c.sample ? ' <span class="autoTag">example</span>' : ""}</div>
         <div class="sub">${bits}${short ? " · " + short : ""}</div>
@@ -1374,13 +1556,12 @@ function renderHome(){
   };
 
   $("homeWrap").innerHTML = `
-    ${S.showWelcome ? `<div class="welcome">
-      <h2>Everything lives on this computer</h2>
-      <p>No account, no sign-in, nothing sent anywhere. Your classes are saved in this browser as you work. There's an example class below to poke at — nothing you do to it matters.</p>
-      <div class="row">
-        <button class="btn inverted" onclick="dismissWelcome()">Got it</button>
-        <button class="btn" onclick="openHelp()">How to use this</button>
-      </div>
+    ${S.showWelcome ? `<div class="firstrun">
+      <span class="t"><b>Everything stays on this computer.</b> No account, no sign-in, nothing sent anywhere — your classes save themselves as you work.</span>
+      <span class="row">
+        <button class="btn small" onclick="openHelp()">How to use this</button>
+        <button class="btn small quiet" onclick="dismissWelcome()">Got it</button>
+      </span>
     </div>` : ""}
 
     <div class="sectionHead"><h2>Your classes</h2><button class="btn primary" onclick="newClass()">+ New class</button></div>
@@ -1390,17 +1571,17 @@ function renderHome(){
     ${hidden.length ? `<div class="sectionHead"><h2 class="muted" style="font-size:15px">Hidden classes</h2></div>
       <div class="cardlist">${hidden.map(card).join("")}</div>` : ""}
 
-    ${!S.classes.some(c => c.sample && !c.hidden) ? `<div style="margin-top:16px;text-align:center">
+    ${!live.length ? `<div style="margin-top:14px;text-align:center">
       <button class="btn small quiet" onclick="addSampleClass()">Show me the example class</button></div>` : ""}
 
-    <div class="sectionHead">
+    <div class="sectionHead ${roomsOpen ? "" : "quiet"}">
       <h2 id="roomsToggle" style="cursor:pointer" role="button" tabindex="0" aria-expanded="${roomsOpen}"
-        title="${roomsOpen ? "Click to tuck this away" : "Click to open"}"><span style="display:inline-block;width:.8em">${roomsOpen ? "▾" : "▸"}</span>Your rooms${
-        roomsOpen ? "" : ` <span class="muted" style="font:400 14px/1 var(--body);letter-spacing:0">— ${plural(S.rooms.length,"room")}</span>`}</h2>
-      <button class="btn" onclick="newRoom()">+ New room</button>
+        title="${roomsOpen ? "Click to tuck this away" : "Click to open"}"><span style="display:inline-block;width:.9em">${roomsOpen ? "▾" : "▸"}</span>Your rooms${
+        roomsOpen ? "" : ` — ${plural(S.rooms.length,"room")}`}</h2>
+      ${roomsOpen ? `<button class="btn" onclick="newRoom()">+ New room</button>` : ""}
     </div>
     ${roomsOpen ? `${S.rooms.map(roomLine).join("") || `<div class="emptyCard"><b>No rooms yet</b>A room is where your tables and chairs are. Make one and arrange it once.</div>`}
-    <p class="foothelp">A room is the furniture: tables, seats, the sink, the rug. Most teachers only need one — every class can use the same room, so you arrange it once and all your charts follow.</p>` : ""}
+    <p class="foothelp">A room is the furniture. Most teachers only need one — every class can share it, so you arrange it once and all your charts follow. You can also edit a room from inside a class.</p>` : ""}
   `;
 
   const wrap = $("homeWrap");
@@ -1592,7 +1773,7 @@ function cardHTML(cls, st, opts){
     <span class="n1" style="font-size:${fs}px">${esc(n1)}</span>
     ${n2 ? `<span class="n2" style="font-size:${Math.max(8, fs*0.72).toFixed(1)}px">${esc(n2)}</span>` : ""}
     ${st.notes ? `<span class="notedot">✎</span>` : ""}
-    ${tags.length ? `<span class="tagstrip">${tags.slice(0,4).map(t => `<i style="background:${t.color}"></i>`).join("")}</span>` : ""}
+    ${tags.length ? `<span class="tagstrip">${tags.slice(0,4).map(() => `<i></i>`).join("")}</span>` : ""}
   </div>`;
 }
 
@@ -1605,7 +1786,6 @@ function renderClassView(){
   const cls = curClass();
   cleanSeating(cls);
   curWarnings = computeWarnings(cls);
-  renderClassTools(cls);
   renderChart(cls);
   renderCoach(cls);
   renderRoster(cls);
@@ -1617,73 +1797,6 @@ function renderClassView(){
   $("roster").classList.toggle("open", U.panelOpen);
 }
 
-function renderClassTools(cls){
-  const room = roomById(cls.roomId);
-  const n = liveStudents(cls).length, seats = seatTotal(room);
-  /* On a phone the students panel is a slide-over, so the "needs a seat" count
-     has to survive on the button that opens it. */
-  const placed = new Set(Object.values(cls.seating));
-  const unseated = liveStudents(cls).filter(s => !placed.has(s.id)).length;
-  const w = curWarnings.list.length;
-  const outCount = cls.students.filter(s => !s.hidden && s.outToday).length;
-  const short = n > seats;
-  $("classTools").innerHTML = `
-    <input id="className" class="inlineName" value="${esc(cls.name)}" aria-label="Class name"
-      title="Click to rename this class">
-    <span id="seatCount" class="${short?"short":""}" title="${short?"Add seats in Edit this room":""}">${
-      short ? `${plural(n,"student")}, only ${plural(seats,"seat")}` : `${plural(n,"student")} · ${plural(seats,"seat")}`}</span>
-    ${cls.lastPrintedAt ? `<span id="lastPrinted" title="Last printed ${fmtDate(cls.lastPrintedAt)}">printed ${fmtShortDate(cls.lastPrintedAt)}</span>` : ""}
-    ${S.rooms.length > 1 ? `<select id="classRoom" style="padding:7px 9px" title="Which room this class meets in">
-      ${S.rooms.map(r => `<option value="${r.id}" ${r.id===cls.roomId?"selected":""}>${esc(r.name)}</option>`).join("")}
-    </select>` : ""}
-    <div class="spacer"></div>
-    <div class="toolActions">
-    ${outCount ? `<button class="btn small" id="clearOutBtn" title="They all keep their seats — this just un-greys them">${plural(outCount,"student")} out<span class="lbl-wide"> today · all back</span></button>` : ""}
-    ${w ? `<div class="anchor">
-      <button class="btn warnpill" id="warnBtn" title="See everything worth a look">⚠ ${plural(w,"thing")} to check</button>
-      <div class="menu hidden" id="warnMenu" style="width:min(380px,92vw); max-height:60vh; overflow:auto;">
-        <div class="mlabel">Things to check</div>
-        ${curWarnings.list.map((x,i) => `<button data-warn="${i}">${esc(x.msg)}</button>`).join("")}
-        <div class="mnote">Click one and I'll point at the seats. These are reminders, not rules — nothing is blocked.</div>
-      </div>
-    </div>` : ""}
-    <div class="anchor">
-      <button class="btn primary" id="seatBtn">Seat everyone ▾</button>
-      <div class="menu hidden" id="seatMenu">
-        <button onclick="closeMenus(); autoSeat('fill')">Seat everyone who's left over</button>
-        <button onclick="closeMenus(); autoSeat('all')">Mix everyone up from scratch</button>
-        <div class="mnote">Both keep your “keep apart” notes in mind. Hover one table and press ↻ to mix up just that table.</div>
-      </div>
-    </div>
-    <button class="btn" onclick="openSavedCharts()">Saved charts</button>
-    <button class="btn ${unseated ? "needsseat" : ""}" id="panelToggle" onclick="toggleRosterPanel()"
-      >Students${unseated ? `<span class="pbadge">${unseated}</span>` : ""}</button>
-    <button class="btn inverted" onclick="openPrint()">Print…</button>
-    </div>
-  `;
-  $("className").addEventListener("change", e => {
-    const v = e.target.value.trim() || "Untitled class";
-    if(v !== cls.name) mutate("Rename a class", () => { cls.name = v; });
-  });
-  const rs = $("classRoom");
-  if(rs) rs.addEventListener("change", e => {
-    const nr = e.target.value; if(nr === cls.roomId) return;
-    autoSave(cls, "Before switching rooms");
-    mutate("Switch rooms", () => { cls.roomId = nr; cleanSeating(cls); });
-    toast("Switched rooms — everyone is back in the not-seated row.", { ms:5000, undo:true });
-  });
-  $("seatBtn").addEventListener("click", () => toggleMenu("seatMenu"));
-  const wb = $("warnBtn"); if(wb) wb.addEventListener("click", () => toggleMenu("warnMenu"));
-  document.querySelectorAll("#warnMenu [data-warn]").forEach(b => b.addEventListener("click", e => {
-    e.stopPropagation();   /* keep the popover open so she can step through the list */
-    locateWarning(curWarnings.list[+b.dataset.warn]);
-  }));
-  const co = $("clearOutBtn");
-  if(co) co.addEventListener("click", () => {
-    mutate("Mark everyone back", () => { cls.students.forEach(s => { s.outToday = false; }); });
-    toast("Everyone's back.", { ms:2600, undo:true });
-  });
-}
 function toggleRosterPanel(){ U.panelOpen = !U.panelOpen; render(); }
 function closeRosterPanel(){ U.panelOpen = false; render(); }
 function openEditorFromClass(){
@@ -1698,7 +1811,7 @@ function locateWarning(w){
     if(el){
       el.scrollIntoView({ block:"nearest", inline:"nearest", behavior:"smooth" });
       el.style.transition = "box-shadow .15s";
-      el.style.boxShadow = "0 0 0 5px #FFD23F, 0 0 0 8px #000";
+      el.style.boxShadow = "0 0 0 4px #fff, 0 0 0 8px #000";
       setTimeout(() => { el.style.boxShadow = ""; }, 1400);
     }
   });
@@ -1791,15 +1904,17 @@ function renderBench(cls){
   bar.classList.remove("hidden");
   if(!out.length){
     bar.classList.remove("needs");
-    bar.innerHTML = `<div class="allseated">✓ Everyone has a seat
-      <span class="muted">Drag a name here to take someone out of their chair.</span></div>`;
+    bar.innerHTML = `<div class="bhead">Everyone has a seat <span class="bct">✓</span></div>
+      <div class="allseated">Drag a name down here to take someone out of their chair.</div>`;
     return;
   }
   bar.classList.add("needs");
   bar.innerHTML = `
     <div class="bhead">Needs a seat <span class="bct">${out.length}</span></div>
-    <div id="benchDrop">${out.map(st => `<div class="benchseat">${cardHTML(cls, st)}</div>`).join("")}</div>
-    <div class="bcta">Drag onto a chair, or press “Seat everyone”.</div>`;
+    <div class="bbody">
+      <div id="benchDrop">${out.map(st => `<div class="benchseat">${cardHTML(cls, st)}</div>`).join("")}</div>
+      <div class="bcta">Drag onto a chair, or press “Seat everyone”.</div>
+    </div>`;
   fitCards(bar);
 }
 
@@ -1820,13 +1935,16 @@ function renderCoach(cls){
 
 function renderNotes(cls){
   const head = $("notesHead"), area = $("classNotesArea");
-  const has = (cls.notes || "").trim().length;
-  head.innerHTML = `<span class="ntri">${U.notesOpen ? "▾" : "▸"}</span><span class="ntl">Notes</span>${
-    U.notesOpen ? "" : (has
-      ? `<span class="nprev">${esc(cls.notes.trim().slice(0,52))}${cls.notes.trim().length>52?"…":""}</span>`
-      : `<span class="nempty">Kiln day, sub plans, anything</span>`)}`;
-  /* A note you can't see is a note you forgot you wrote. */
-  $("notesDock").classList.toggle("has", !!has);
+  const text = (cls.notes || "").trim();
+  /* Down here it gets the width of the plan, so the preview can be a readable
+     line of the actual note rather than a 12px sliver of one. */
+  head.innerHTML = `<span class="ntl">Notes</span>${
+    U.notesOpen ? `<span class="nempty"></span>`
+      : (text
+        ? `<span class="nprev">${esc(text.split(/\n/)[0].slice(0,160))}${text.length>160||/\n/.test(text)?"…":""}</span>`
+        : `<span class="nempty">Kiln day, sub plans, who needs a partner — anything you want in front of you.</span>`)}
+    <span class="ntri">${U.notesOpen ? "▾" : "▸"}</span>`;
+  head.setAttribute("aria-expanded", U.notesOpen ? "true" : "false");
   area.classList.toggle("hidden", !U.notesOpen);
   if(!head.dataset.wired){
     head.dataset.wired = "1";
@@ -1856,21 +1974,68 @@ function applyGlow(cls, studentId){
   });
 }
 
-/* ---- pick / pair popovers ---- */
+/* ---- pick / pair popovers ----
+   Tapping a kid is the second most common thing anyone does here, so this is
+   the whole student record in its lightweight form: notes you can just type
+   into, and the two states that change from one day to the next. Labels,
+   rules and renaming stay behind "Edit…" — present, but never in the way. */
+let pickNoteTimer = null, pendingNote = null;
+function flushPickNotes(){
+  clearTimeout(pickNoteTimer);
+  if(!pendingNote) return;
+  const cls = curClass(), st = cls && studentById(cls, pendingNote.id);
+  /* Typing a note is not an edit you'd ever reach for Undo to take back, so it
+     saves straight out instead of pushing a step onto the stack. */
+  if(st && st.notes !== pendingNote.value){ st.notes = pendingNote.value; persist(); }
+  pendingNote = null;
+}
+window.addEventListener("beforeunload", flushPickNotes);
+
 function renderPickBar(cls){
+  flushPickNotes();
   if(!U.pick || U.pairing){ hide("pickBar"); return; }
   const st = studentById(cls, U.pick);
   if(!st){ U.pick = null; hide("pickBar"); return; }
   const seated = !!seatOfStudent(cls, st.id);
+  const pairs = cls.pairRules
+    .filter(r => r.studentA === st.id || r.studentB === st.id)
+    .map(r => ({ r, other: studentById(cls, r.studentA === st.id ? r.studentB : r.studentA) }))
+    .filter(x => x.other);
   $("pickBar").innerHTML = `
     <div class="who"><span>${esc(st.name)}</span><button class="btn quiet icon small" onclick="clearPick()" aria-label="Done">✕</button></div>
-    <div class="hint">Now tap any chair to ${seated ? "move them there" : "sit them down"}. Tapping a chair that's taken swaps the two.</div>
-    <button class="btn small" onclick="beginPair('separate')">Keep apart from…</button>
-    <button class="btn small" onclick="beginPair('together')">Keep together with…</button>
-    <button class="btn small" onclick="toggleOutToday(U.pick)">${st.outToday ? "Back today" : "Out today (absent)"}</button>
-    ${seated ? `<button class="btn small" onclick="unseatStudent(U.pick); clearPick();">Take out of their seat</button>` : ""}
-    <button class="btn small" onclick="(function(){const id=U.pick; clearPick(); openStudent(id);})()">Name &amp; notes…</button>`;
+    <textarea id="pickNotes" class="picknotes" aria-label="Notes about ${esc(st.name)}"
+      placeholder="Notes — sits near the front, left-handed, anything">${esc(st.notes || "")}</textarea>
+    <div class="pickrow">
+      <button class="btn small" id="pkOut">${st.outToday ? "Mark back" : "Out today"}</button>
+      ${seated ? `<button class="btn small" id="pkUnseat">Out of seat</button>` : ""}
+    </div>
+    ${pairs.length ? `<div class="pickpairs">${pairs.map(x => `<span class="pairchip"><b>${
+      x.r.type === "separate" ? "apart from" : "with"}</b> ${esc(nameParts(x.other.name).first)}<button
+      data-drop-rule="${x.r.id}" title="Forget this" aria-label="Forget this note">✕</button></span>`).join("")}</div>` : ""}
+    <div class="pickmore">
+      <button class="btn quiet small" onclick="beginPair('separate')">Keep apart…</button>
+      <button class="btn quiet small" onclick="beginPair('together')">Sit together…</button>
+      <button class="btn quiet small" onclick="(function(){const id=U.pick; clearPick(); openStudent(id);})()">Edit…</button>
+    </div>
+    <div class="hint">Tap any chair to ${seated ? "move them there" : "sit them down"} — a chair that's taken swaps the two.</div>`;
   show("pickBar");
+
+  const nt = $("pickNotes");
+  nt.addEventListener("input", () => {
+    pendingNote = { id: st.id, value: nt.value };
+    clearTimeout(pickNoteTimer);
+    pickNoteTimer = setTimeout(flushPickNotes, 700);
+  });
+  /* On blur, commit and redraw once so the ✎ on their card catches up. */
+  nt.addEventListener("change", () => { flushPickNotes(); render(); });
+  $("pkOut").addEventListener("click", () => toggleOutToday(st.id));
+  const pu = $("pkUnseat");
+  if(pu) pu.addEventListener("click", () => { unseatStudent(st.id); clearPick(); });
+  $("pickBar").querySelectorAll("[data-drop-rule]").forEach(b => b.addEventListener("click", e => {
+    e.stopPropagation();
+    const rid = b.dataset.dropRule;
+    mutate("Forget a seating note", () => { cls.pairRules = cls.pairRules.filter(r => r.id !== rid); });
+  }));
   positionPickBar();
 }
 function pickAnchor(){
@@ -1893,7 +2058,7 @@ function positionPickBar(){
   pop.style.top = clamp(r.top - 4, 8, vh - ph - 8) + "px";
 }
 document.addEventListener("scroll", () => { if(U.pick) positionPickBar(); }, true);
-function clearPick(){ U.pick = null; U.pairing = null; render(); }
+function clearPick(){ flushPickNotes(); U.pick = null; U.pairing = null; render(); }
 function beginPair(type){
   const cls = curClass(), st = studentById(cls, U.pick);
   if(!st) return;
@@ -1952,12 +2117,9 @@ function renderRoster(cls){
     <div id="selectBar" class="${n ? "" : "hidden"}"></div>
     <div id="benchBar"></div>
     <div id="rosterList"></div>
-    <div id="rulesBlock"></div>
-    <div id="rosterFoot">
-      ${hiddenCount ? `<label class="checkrow" style="padding:0;font-size:13px"><input type="checkbox" id="showHidden" ${U.showHidden?"checked":""}> Show ${hiddenCount} hidden</label>` : ""}
-      <span style="flex:1"></span>
-      <button class="btn small quiet" onclick="openSeatingRules()">Labels &amp; rules</button>
-    </div>`;
+    ${hiddenCount ? `<div id="rosterFoot">
+      <label class="checkrow" style="padding:0;font-size:13px"><input type="checkbox" id="showHidden" ${U.showHidden?"checked":""}> Show ${plural(hiddenCount,"hidden student")}</label>
+    </div>` : ""}`;
 
   $("addStudentInput").addEventListener("keydown", e => {
     if(e.key === "Enter"){ const v = e.target.value.trim(); if(v) addStudents([v]); e.preventDefault(); }
@@ -1980,7 +2142,6 @@ function renderRoster(cls){
 
   renderSelectBar(cls);
   renderRosterList(cls);
-  renderRulesBlock(cls);
 }
 function addStudents(lines){
   const cls = curClass(); if(!cls) return;
@@ -2025,7 +2186,7 @@ function renderRosterList(cls){
       <span class="rname">${esc(st.name)}</span>
       <span class="rmeta">
         ${st.outToday ? `<span class="tagchip" style="background:#fff;color:var(--ink-faint)" title="Out today — keeps their seat">out</span>` : ""}
-        ${tags.slice(0,2).map(t => `<span class="tagchip" style="background:${t.color}">${esc(t.name)}</span>`).join("")}
+        ${tags.slice(0,2).map(t => `<span class="tagchip">${esc(t.name)}</span>`).join("")}
         ${st.notes ? `<span title="${esc(st.notes)}">✎</span>` : ""}
         ${mode === "table"
           ? (at ? "" : `<span class="unseatdot is" title="No seat yet"></span>`)
@@ -2106,7 +2267,7 @@ function renderSelectBar(cls){
     <button class="btn small" ${two?"":"disabled"} title="${two?"":"Tick exactly two names"}" id="mTogether">Keep together</button>
     ${S.tags.length ? `<div class="anchor"><button class="btn small" id="mTagBtn">Label ▾</button>
       <div class="menu hidden" id="mTagMenu">
-        ${S.tags.map(t => `<button data-m-tag="${t.id}"><span class="tagchip" style="background:${t.color}">${esc(t.name)}</span> &nbsp;add or remove</button>`).join("")}
+        ${S.tags.map(t => `<button data-m-tag="${t.id}"><span class="tagchip">${esc(t.name)}</span> &nbsp;add or remove</button>`).join("")}
       </div></div>` : ""}
     <button class="btn small" id="mHide">Hide</button>
     <button class="btn small quiet" id="mClear">Clear</button>`;
@@ -2134,30 +2295,17 @@ function renderSelectBar(cls){
   });
   $("mClear").addEventListener("click", () => { U.multi = new Set(); render(); });
 }
-function renderRulesBlock(cls){
-  const el = $("rulesBlock");
-  const rules = cls.pairRules.filter(r => studentById(cls,r.studentA) && studentById(cls,r.studentB));
-  if(!rules.length){ el.innerHTML = ""; return; }
-  el.innerHTML = `<div class="rulehead" id="rulesToggle">${U.rulesOpen ? "▾" : "▸"}&nbsp; Who to keep apart (${rules.length})</div>
-    <div class="${U.rulesOpen?"":"hidden"}">
-    ${rules.map(r => {
-      const a = studentById(cls,r.studentA), b = studentById(cls,r.studentB);
-      return `<div class="rulerow">
-        <span class="rtext">${esc(a.name)} <span class="${r.type==="separate"?"apart":"together"}">${r.type==="separate"?"↮":"⇆"}</span> ${esc(b.name)}
-          <span class="muted" style="font-size:12px">${r.type==="separate"?"keep apart":"keep together"}</span></span>
-        <button class="btn small quiet" data-del-rule="${r.id}" title="Remove this note" aria-label="Remove">✕</button>
-      </div>`;
-    }).join("")}</div>`;
-  $("rulesToggle").addEventListener("click", () => { U.rulesOpen = !U.rulesOpen; renderRulesBlock(cls); });
-  el.querySelectorAll("[data-del-rule]").forEach(b => b.addEventListener("click", () => {
-    mutate("Remove a note", () => { cls.pairRules = cls.pairRules.filter(r => r.id !== b.dataset.delRule); });
-  }));
-}
-
-/* ---- one student ---- */
+/* ---- one student ----
+   The full record. Everything in here is either rare (renaming, labels) or
+   already on the popover in a shorter form, so nothing pushes it in front of
+   anyone who hasn't gone looking for it. */
 function openStudent(id){
   const cls = curClass(), st = studentById(cls, id);
   if(!st) return;
+  const pairs = cls.pairRules
+    .filter(r => r.studentA === st.id || r.studentB === st.id)
+    .map(r => ({ r, other: studentById(cls, r.studentA === st.id ? r.studentB : r.studentA) }))
+    .filter(x => x.other);
   openModal(`
     <div class="mhead"><h2>${esc(st.name)}</h2><button class="btn quiet icon" onclick="closeModal()" aria-label="Close">✕</button></div>
     <div class="mbody">
@@ -2165,8 +2313,14 @@ function openStudent(id){
         <input type="text" id="stName" value="${esc(st.name)}" style="width:100%"></div>
       <div style="margin-bottom:14px"><label class="flabel">Notes — just for you</label>
         <textarea id="stNotes" style="width:100%;height:88px" placeholder="Needs to sit near the front. Left-handed. Allergic to latex.">${esc(st.notes)}</textarea></div>
+      ${pairs.length ? `<div style="margin-bottom:16px"><label class="flabel">Who they sit with</label>
+        ${pairs.map(x => `<div class="rulerow">
+          <span class="rtext"><span class="${x.r.type==="separate"?"apart":"together"}">${
+            x.r.type==="separate"?"keep apart":"keep together"}</span> &nbsp;${esc(x.other.name)}</span>
+          <button class="btn small quiet danger" data-drop-rule="${x.r.id}" title="Forget this" aria-label="Forget this note">✕</button>
+        </div>`).join("")}</div>` : ""}
       ${S.tags.length ? `<div><label class="flabel">Labels</label>
-        <div class="swatches">${S.tags.map(t => `<button class="tagchip" data-st-tag="${t.id}" style="background:${st.tagIds.includes(t.id)?t.color:"#fff"};font-size:12.5px;padding:7px 13px">${esc(t.name)}</button>`).join("")}</div></div>` : ""}
+        <div class="swatches">${S.tags.map(t => `<button class="tagchip${st.tagIds.includes(t.id)?" on":""}" data-st-tag="${t.id}" style="font-size:12.5px;padding:7px 13px">${esc(t.name)}</button>`).join("")}</div></div>` : ""}
     </div>
     <div class="mfoot">
       <button class="btn danger" id="stHide">${st.hidden ? "Show again" : "Hide this student"}</button>
@@ -2177,7 +2331,14 @@ function openStudent(id){
   document.querySelectorAll("[data-st-tag]").forEach(b => b.addEventListener("click", () => {
     const tid = b.dataset.stTag;
     if(pend.has(tid)) pend.delete(tid); else pend.add(tid);
-    b.style.background = pend.has(tid) ? tagById(tid).color : "#fff";
+    b.classList.toggle("on", pend.has(tid));
+  }));
+  /* Drop the row in place rather than reopening — she may be mid-sentence in the
+     notes box, and a reopened modal would throw that away. */
+  document.querySelectorAll("#modalWrap [data-drop-rule]").forEach(b => b.addEventListener("click", () => {
+    const rid = b.dataset.dropRule;
+    mutate("Forget a seating note", () => { cls.pairRules = cls.pairRules.filter(r => r.id !== rid); });
+    const row = b.closest(".rulerow"); if(row) row.remove();
   }));
   $("stSave").addEventListener("click", () => {
     const name = $("stName").value.trim() || st.name;
@@ -2520,10 +2681,9 @@ function openSeatingRules(){
   openModal(`
     <div class="mhead"><h2>Labels &amp; automatic rules</h2><button class="btn quiet icon" onclick="closeModal()" aria-label="Close">✕</button></div>
     <div class="mbody">
-      <p class="muted" style="margin-top:0;font-size:14px">All optional. A label describes a student (“Chatty”, “Helper”). A rule tells “Seat everyone” what to aim for. Plenty of teachers skip this and just use keep-apart notes.</p>
+      <p class="muted" style="margin-top:0;font-size:14px">All optional, and most teachers never come in here. A label is a private note about a student (“Chatty”, “Helper”). A rule tells “Seat everyone” what to aim for. Keep-apart notes on individual kids do the same job with no setup — you add those by tapping a student.</p>
       <h3 style="font-size:15px;margin:14px 0 4px">Labels</h3>
       ${S.tags.map(t => `<div class="tagrow">
-        <span class="swatch on" style="background:${t.color};width:22px;height:22px" data-tag-color="${t.id}" title="Change color"></span>
         <input type="text" value="${esc(t.name)}" data-tag-name="${t.id}" aria-label="Label name">
         <button class="btn small quiet danger" data-tag-del="${t.id}" aria-label="Delete label">✕</button>
       </div>`).join("") || `<p class="muted" style="font-size:13.5px">None yet.</p>`}
@@ -2550,11 +2710,6 @@ function openSeatingRules(){
     const v = i.value.trim(); if(!v || v === t.name) return;
     mutate("Rename a label", () => { t.name = v; });
   }));
-  document.querySelectorAll("[data-tag-color]").forEach(sw => sw.addEventListener("click", () => {
-    const t = tagById(sw.dataset.tagColor); if(!t) return;
-    mutate("Change a label color", () => { t.color = TAG_COLORS[(TAG_COLORS.indexOf(t.color)+1) % TAG_COLORS.length]; });
-    openSeatingRules();
-  }));
   document.querySelectorAll("[data-tag-del]").forEach(b => b.addEventListener("click", () => {
     const t = tagById(b.dataset.tagDel); if(!t) return;
     openConfirm(`Delete the “${t.name}” label?`, "It comes off every student who has it, and any rule using it goes too.", "Delete label", () => {
@@ -2568,7 +2723,7 @@ function openSeatingRules(){
   }));
   $("newTagBtn").addEventListener("click", () => {
     const v = $("newTagName").value.trim(); if(!v) return;
-    mutate("Add a label", () => { S.tags.push({ id:uid(), name:v, color:TAG_COLORS[S.tags.length % TAG_COLORS.length] }); });
+    mutate("Add a label", () => { S.tags.push({ id:uid(), name:v }); });
     openSeatingRules();
   });
   const ta = $("trAdd");
@@ -2592,7 +2747,7 @@ function openHelp(){
       <div class="helpStep"><span class="num">2</span><span class="txt"><b>Seat them.</b> Drag a name onto a chair. Dropping someone on a chair that's taken swaps the two — that's the whole trick. On a tablet, tap a name, then tap a chair. Or press <b>Seat everyone</b> and let the app do it.</span></div>
       <div class="helpStep"><span class="num">3</span><span class="txt"><b>Note who can't sit together.</b> Tap a student, choose <b>Keep apart from…</b>, then tap the other one. The app puts a small ⚠ on the chart when they end up close, and “Seat everyone” tries to honor it.</span></div>
       <div class="helpStep"><span class="num">4</span><span class="txt"><b>Print it.</b> One landscape page, like your paper template. You can print a blank one to fill in by hand too.</span></div>
-      <div class="helpStep"><span class="num">5</span><span class="txt"><b>Change the furniture</b> with <b>Edit this room</b>. Rooms are shared, so if all your classes use the same art room, moving a table once fixes every chart.</span></div>
+      <div class="helpStep"><span class="num">5</span><span class="txt"><b>Change the furniture</b> from the room's name at the top of a class — that's also where you switch a class to a different room. Rooms are shared, so if all your classes use the same art room, moving a table once fixes every chart.</span></div>
       <p style="margin-top:18px;font-size:14.5px"><b>Nothing here is risky.</b> Everything saves by itself, and everything can be undone with the Undo button up top. Nothing leaves this computer.</p>
       <h3 style="font-size:14px;margin:18px 0 6px;color:var(--ink-soft)">Shortcuts</h3>
       <div class="shortcutrow"><span>Undo</span><span><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></span></div>
@@ -2627,7 +2782,8 @@ function openPrint(){
       <label class="checkrow"><input type="checkbox" id="pTags" ${o.tags?"checked":""}> Include labels</label>
       <label class="checkrow"><input type="checkbox" id="pBlank" ${o.blank?"checked":""}>
         <span>Blank chart<span class="cd">Empty chairs and a date line, to fill in by hand</span></span></label>
-      <p class="muted" style="font-size:13px;margin-bottom:0">One landscape page. ${room ? `${plural(seatTotal(room),"chair")}` : ""}${out && !o.blank ? ` · ${plural(out,"student")} with no seat will be listed at the bottom` : ""}.</p>
+      <p class="muted" style="font-size:13px;margin-bottom:0">One landscape page. ${room ? `${plural(seatTotal(room),"chair")}` : ""}${out && !o.blank ? ` · ${plural(out,"student")} with no seat will be listed at the bottom` : ""}.${
+        cls.lastPrintedAt ? ` Last printed ${fmtDate(cls.lastPrintedAt)}.` : ""}</p>
     </div>
     <div class="mfoot"><button class="btn" onclick="closeModal()">Cancel</button><button class="btn primary" id="goPrint">Print</button></div>`);
   $("goPrint").addEventListener("click", () => {
@@ -2729,34 +2885,15 @@ const snap10 = v => Math.round(v/10) * 10;
 
 function renderEditor(){
   const room = roomById(U.roomId);
-  renderEditorTools(room);
+  renderEditorHint(room);
   renderEditorCanvas(room);
   renderPropPanel(room);
 }
-function renderEditorTools(room){
+function renderEditorHint(room){
   const used = S.classes.filter(c => !c.hidden && c.roomId === room.id).length;
-  $("editorTools").innerHTML = `
-    <input id="roomName" class="inlineName" value="${esc(room.name)}" aria-label="Room name">
-    <span class="muted" style="font-size:13px">${plural(seatTotal(room),"seat")} · used by ${plural(used,"class","classes")}</span>
-    <div class="spacer" style="flex:1"></div>
-    <button class="btn" onclick="addTable()">+ Add a table</button>
-    <div class="anchor">
-      <button class="btn" id="addPropBtn">+ Add furniture ▾</button>
-      <div class="menu hidden" id="addPropMenu">
-        ${["Rug","Sink","Teacher desk","Kiln","Drying rack","Door","Storage","Shelf","Window"].map(p =>
-          `<button onclick="closeMenus(); addProp('${p}')">${p}</button>`).join("")}
-        <div class="mnote">Furniture has no chairs — it's just there so the chart looks like your room.</div>
-      </div>
-    </div>
-    <button class="btn inverted" onclick="leaveEditor()">Done</button>`;
-  $("editorHint").innerHTML = used > 1
-    ? `<span>⚠</span><span>${used} classes use this room, so anything you change here shows up in all of them. Drag a table to move it. Click one to rename it, change its color, or change how many chairs it has.</span>`
-    : `<span>Drag a table to move it. Click one to rename it, change its color, or change how many chairs it has.</span>`;
-  $("roomName").addEventListener("change", e => {
-    const v = e.target.value.trim() || "Untitled room";
-    if(v !== room.name) mutate("Rename a room", () => { room.name = v; });
-  });
-  $("addPropBtn").addEventListener("click", () => toggleMenu("addPropMenu"));
+  $("editorHint").innerHTML = `${used > 1
+    ? `<span><b>${used} classes use this room</b>, so anything you change here shows up in all of them. · </span>` : ""
+    }<span>Drag a table to move it. Click one to rename it, recolour it, or change how many chairs it has.</span>`;
 }
 function leaveEditor(){
   U.selObj = null; U.selSeat = null;
@@ -2956,7 +3093,7 @@ const ed = { mode:null, moved:false, pid:null, startX:0, startY:0, objId:null, s
 function edDown(e){
   if(U.view !== "editor") return;
   if(e.button !== undefined && e.button !== 0) return;
-  if(e.target.closest("#propPanel") || e.target.closest(".objbtns") || e.target.closest("#editorTools")) return;
+  if(e.target.closest("#propPanel") || e.target.closest(".objbtns") || e.target.closest("#topbar")) return;
   const room = roomById(U.roomId);
   const handle = e.target.closest("[data-resize]");
   const seatEl = e.target.closest("[data-edit-seat]");
@@ -3111,7 +3248,7 @@ function heavyDisplayAvailable(){
    narrow screens and the editor has its own hint bar. Measure it each render. */
 function positionToasts(){
   let y = 0;
-  for(const id of ["editorHint","classTools","topbar"]){
+  for(const id of ["editorHint","topbar"]){
     const el = $(id);
     if(el && el.offsetParent !== null){ y = el.getBoundingClientRect().bottom; break; }
   }
